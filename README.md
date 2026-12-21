@@ -11,7 +11,7 @@
 [![MiniProgram](https://img.shields.io/badge/Frontend-WeChat%20MiniProgram-07c160?style=flat-square)](#2-启动微信小程序端)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-[在线 3D 体验](https://yhyh0000.github.io/ai-wardrobe-3d/) · [效果演示](#-效果演示) · [核心功能](#-核心功能) · [快速上手](#-快速上手3-分钟运行) · [设计思路与答疑](#-设计思路与常见答疑) · [项目结构](#-项目结构) · [参与贡献](#-参与贡献与社区维护)
+[在线 3D 体验](https://yhyh0000.github.io/ai-wardrobe-3d/) · [效果演示](#-效果演示) · [核心功能](#-核心功能) · [快速上手](#-快速上手3-分钟运行) · [Agent 部署指南](AGENTS.md) · [设计思路与答疑](#-设计思路与常见答疑) · [项目结构](#-项目结构) · [参与贡献](#-参与贡献与社区维护)
 
 </div>
 
@@ -137,6 +137,7 @@ docker compose up -d --build
 ├── deploy.sh                         # Linux 服务器 Docker 一键部署脚本
 ├── Dockerfile & docker-compose.yml   # 容器化部署配置
 ├── .env.example                      # 后端环境变量模板
+├── AGENTS.md                         # AI Coding Agent 自动部署与自检指南
 ├── backend/                          # FastAPI + SQLite + 抠图 & 3D 模型生成引擎
 │   ├── requirements.txt
 │   └── app/
