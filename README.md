@@ -66,7 +66,17 @@
 
 > **硬件要求**：标准版仅需 **2 核 CPU / 1~2 GB 内存**（无需独显，开启 `rembg` 建议 4 GB 内存）；仅使用 `gpu_worker/` 本地跑重型模型时才需 NVIDIA 独显（8~16 GB 显存）。
 
-### 1. 启动后端（FastAPI + SQLite）
+### 0. 让 AI Coding Agent 帮你自动安装（推荐）
+
+如果你正在使用 **Antigravity / Cursor / Claude Code / Codex** 等 AI 编程工具，直接把仓库拉下来对它说：
+
+```text
+请读取本仓库根目录的 AGENTS.md，按里面的步骤帮我自动安装依赖、启动后端服务、做完接口自检，并生成小程序配置文件。
+```
+
+Agent 会按 [`AGENTS.md`](AGENTS.md) 中的标准命令和自检清单自动完成部署与验证。
+
+### 1. 手动启动后端（FastAPI + SQLite）
 
 - **Windows**：直接双击根目录的 [`start_backend.bat`](start_backend.bat)
 - **macOS / Linux**：
