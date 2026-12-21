@@ -161,36 +161,62 @@
   }
   .c-sticker { position: absolute; pointer-events: none; }
 
-  /* 3D 开门动画遮罩 */
+  /* 3D 开门动画遮罩（真实双开门景深 + 内衬背板 + 柜内衣物同步透出） */
   .intro-overlay {
     position: absolute; top: 50px; left: 0; right: 0; bottom: 0;
-    background: var(--bg); z-index: 60;
+    background: radial-gradient(circle at 50% 42%, #f9f7f3 0%, var(--bg) 75%); z-index: 60;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 12px; transition: opacity 0.45s ease;
+    padding: 12px 12px 18px; transition: opacity 0.55s ease, transform 0.55s ease;
   }
-  .intro-overlay.hide { opacity: 0; pointer-events: none; }
+  .intro-overlay.hide { opacity: 0; transform: scale(1.03); pointer-events: none; }
   .intro-box {
-    width: min(306px, 82vw); aspect-ratio: 310 / 495; position: relative;
-    perspective: 1400px; border-radius: 16px;
+    height: min(530px, calc(100% - 48px)); width: auto; max-width: calc(100% - 24px);
+    aspect-ratio: 440 / 775; position: relative;
+    perspective: 1500px; border-radius: 16px;
   }
   .intro-inner {
     position: absolute; inset: 0; border-radius: 16px; overflow: hidden; background: #e8e5df;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+    box-shadow: 0 14px 36px rgba(17,19,24,0.14);
   }
-  .intro-inner img.bg { width: 100%; height: 100%; object-fit: cover; }
-  .intro-doors { position: absolute; inset: 0; display: flex; perspective: 1400px; }
+  .intro-inner img.bg { width: 100%; height: 100%; object-fit: fill; display: block; }
+  .intro-inner-shade {
+    position: absolute; inset: 0; background: rgba(17,19,24,0.22);
+    transition: opacity 0.9s ease 0.25s; pointer-events: none; z-index: 4;
+  }
+  .intro-box.opening .intro-inner-shade { opacity: 0; }
+  .intro-doors {
+    position: absolute; inset: 0; display: flex; perspective: 1500px; transform-style: preserve-3d; z-index: 6;
+  }
   .intro-door {
     width: 50%; height: 100%; position: relative;
-    transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
-    backface-visibility: hidden; transform-style: preserve-3d;
+    transition: transform 1.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1.28s ease;
+    transform-style: preserve-3d;
   }
   .intro-door.left { transform-origin: left center; }
   .intro-door.right { transform-origin: right center; }
-  .intro-doors.open .intro-door.left { transform: rotateY(-104deg); }
-  .intro-doors.open .intro-door.right { transform: rotateY(104deg); }
-  .intro-door img.door-bg { width: 100%; height: 100%; object-fit: fill; display: block; border-radius: 4px; }
+  .intro-door-face {
+    position: absolute; inset: 0; backface-visibility: hidden; border-radius: 4px; overflow: hidden;
+  }
+  .intro-door-back {
+    position: absolute; inset: 0; backface-visibility: hidden; transform: rotateY(180deg);
+    background: linear-gradient(90deg, #ede8df, #e2dbd0); border-radius: 4px;
+    box-shadow: inset 0 0 18px rgba(0,0,0,0.12);
+  }
+  .intro-doors.open .intro-door.left { transform: rotateY(-108deg); box-shadow: 12px 10px 28px rgba(0,0,0,0.18); }
+  .intro-doors.open .intro-door.right { transform: rotateY(108deg); box-shadow: -12px 10px 28px rgba(0,0,0,0.18); }
+  .intro-seam {
+    position: absolute; top: 4%; bottom: 4%; left: 50%; width: 2px; transform: translateX(-50%);
+    background: linear-gradient(180deg, transparent, rgba(255,244,214,0.95), transparent);
+    z-index: 8; pointer-events: none; transition: opacity 0.35s ease;
+  }
+  .intro-doors.open .intro-seam { opacity: 0; }
+  .intro-door img.door-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
   .intro-door img.door-stk { position: absolute; pointer-events: none; }
-  .intro-hint { margin-top: 14px; font-size: 12px; color: #6b7280; }
+  .intro-hint { margin-top: 12px; font-size: 12px; color: #6b7280; display: flex; align-items: center; gap: 8px; }
+  .intro-skip {
+    background: rgba(255,255,255,0.85); border: 1px solid #e5e7eb; color: #4b5563;
+    font-size: 11px; padding: 2px 9px; border-radius: 999px; cursor: pointer;
+  }
 
   /* 货架模式 */
   .shelf-wrap { padding: 0 14px; display: none; }
@@ -381,24 +407,36 @@
 
     <!-- 3D 开门动画遮罩 -->
     <div id="introOverlay" class="intro-overlay" onclick="skipIntro()">
-      <div class="intro-box">
+      <div id="introBox" class="intro-box">
         <div class="intro-inner">
           <img id="introInnerImg" class="bg" src="./assets/closets/cartoon_bear_interior.jpg" alt="" />
+          <div id="introClosetSlots"></div>
+          <div class="intro-inner-shade"></div>
         </div>
         <div id="introDoors" class="intro-doors">
+          <div class="intro-seam"></div>
           <div class="intro-door left">
-            <img id="introDoorL" class="door-bg" src="./assets/closets/cartoon_bear_door_l.jpg" alt="" />
-            <img class="door-stk" src="./assets/stickers/tag_vip.svg" style="left:22%;top:28%;width:58px;" alt="" />
-            <img class="door-stk" src="./assets/stickers/sparkle.svg" style="left:64%;top:18%;width:32px;" alt="" />
+            <div class="intro-door-face">
+              <img id="introDoorL" class="door-bg" src="./assets/closets/cartoon_bear_door_l.jpg" alt="" />
+              <img class="door-stk" src="./assets/stickers/tag_vip.svg" style="left:22%;top:28%;width:58px;" alt="" />
+              <img class="door-stk" src="./assets/stickers/sparkle.svg" style="left:64%;top:18%;width:32px;" alt="" />
+            </div>
+            <div class="intro-door-back"></div>
           </div>
           <div class="intro-door right">
-            <img id="introDoorR" class="door-bg" src="./assets/closets/cartoon_bear_door_r.jpg" alt="" />
-            <img class="door-stk" src="./assets/stickers/ootd.svg" style="left:24%;top:35%;width:56px;" alt="" />
-            <img class="door-stk" src="./assets/stickers/cat.svg" style="left:42%;top:72%;width:32px;" alt="" />
+            <div class="intro-door-face">
+              <img id="introDoorR" class="door-bg" src="./assets/closets/cartoon_bear_door_r.jpg" alt="" />
+              <img class="door-stk" src="./assets/stickers/ootd.svg" style="left:24%;top:35%;width:56px;" alt="" />
+              <img class="door-stk" src="./assets/stickers/cat.svg" style="left:42%;top:72%;width:32px;" alt="" />
+            </div>
+            <div class="intro-door-back"></div>
           </div>
         </div>
       </div>
-      <div id="introHint" class="intro-hint">正在为你推开「奶呼呼小熊」衣帽间...</div>
+      <div class="intro-hint">
+        <span id="introHint">正在为你推开「奶呼呼小熊」衣帽间...</span>
+        <span class="intro-skip">跳过 ›</span>
+      </div>
     </div>
 
     <!-- 主体页面区 -->
@@ -778,11 +816,16 @@ let introT1 = null, introT2 = null;
 function playIntro() {
   clearTimeout(introT1); clearTimeout(introT2);
   const ov = document.getElementById('introOverlay');
+  const box = document.getElementById('introBox');
   const doors = document.getElementById('introDoors');
+  const introSlots = document.getElementById('introClosetSlots');
+  const mainSlots = document.getElementById('closetSlots');
+  if (introSlots && mainSlots) introSlots.innerHTML = mainSlots.innerHTML;
   ov.classList.remove('hide');
+  box.classList.remove('opening');
   doors.classList.remove('open');
-  introT1 = setTimeout(() => doors.classList.add('open'), 420);
-  introT2 = setTimeout(() => ov.classList.add('hide'), 1750);
+  introT1 = setTimeout(() => { doors.classList.add('open'); box.classList.add('opening'); }, 380);
+  introT2 = setTimeout(() => ov.classList.add('hide'), 1950);
 }
 function skipIntro() {
   clearTimeout(introT1); clearTimeout(introT2);
