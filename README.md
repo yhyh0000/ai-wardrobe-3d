@@ -68,10 +68,10 @@
 
 ### 0. 让 AI Coding Agent 帮你自动安装（推荐）
 
-如果你正在使用 **Antigravity / Cursor / Claude Code / Codex** 等 AI 编程工具，直接把仓库拉下来对它说：
+如果你正在使用 **Antigravity / Cursor / Claude Code / Codex** 等 AI 编程工具，可以直接把下面这段话发给它（哪怕当前还没拉代码）：
 
 ```text
-请读取本仓库根目录的 AGENTS.md，按里面的步骤帮我自动安装依赖、启动后端服务、做完接口自检，并生成小程序配置文件。
+请帮我拉取仓库 https://github.com/yhyh0000/ai-wardrobe-3d.git ，读取根目录的 AGENTS.md，按里面的步骤自动安装依赖、启动后端服务、做完接口自检，并生成小程序配置文件。
 ```
 
 Agent 会按 [`AGENTS.md`](AGENTS.md) 中的标准命令和自检清单自动完成部署与验证。
