@@ -1,0 +1,28 @@
+<xr-scene id="xr-scene" bind:ready="handleReady">
+  <xr-assets bind:loaded="handleAssetsLoaded">
+    <xr-asset-load wx:if="{{modelUrl}}" type="gltf" asset-id="garment-glb" src="{{modelUrl}}" />
+  </xr-assets>
+
+  <!-- 动态棚拍三点布光（随 natural / warm / dark 预设切换） -->
+  <xr-light type="ambient" color="{{ambientColor}}" intensity="{{ambientIntensity}}" />
+  <xr-light type="directional" rotation="35 45 0" color="{{keyColor}}" intensity="{{keyIntensity}}" />
+  <xr-light type="directional" rotation="-20 -135 0" color="{{rimColor}}" intensity="{{rimIntensity}}" />
+
+  <!-- 3D 衣物 / 鞋履模型节点 -->
+  <xr-node node-id="garment-root" position="0 0 0" rotation="0 {{yaw}} 0">
+    <xr-gltf wx:if="{{modelUrl}}" node-id="garment-mesh" model="garment-glb" position="0 0 0" scale="1.25 1.25 1.25" />
+  </xr-node>
+
+  <!-- 单指 360° 轨道旋转 + 双指缩放相机 -->
+  <xr-camera
+    id="camera"
+    node-id="camera"
+    position="0 0.08 2.15"
+    target="garment-root"
+    clear-color="{{clearColor}}"
+    background="default"
+    near="0.1"
+    far="50"
+    camera-orbit-control=""
+  />
+</xr-scene>

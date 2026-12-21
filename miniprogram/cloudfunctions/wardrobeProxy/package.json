@@ -1,0 +1,9 @@
+{
+  "name": "wardrobeProxy",
+  "version": "1.2.0",
+  "description": "3D 智能衣柜多用户免备案云函数代理（自动注入微信 OPENID 实现用户数据隔离）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,772 @@
+<view class="app-shell theme-{{theme}} {{viewMode === 'closet' && !filterOpen && !initialLoading && !connectError && displayGarments.length > 0 ? 'closet-fixed' : ''}}">
+  <!-- 极简吸顶控制栏：实景衣柜默认仅 1 行，把首屏 85% 空间留给大衣柜 -->
+  <view class="sticky-panel {{viewMode === 'closet' && !filterOpen ? 'compact' : ''}}">
+    <!-- 双模式切换栏：实景衣柜 ⇄ 货架模式 -->
+    <view class="mode-bar {{viewMode === 'closet' && !filterOpen ? 'no-mb' : ''}}">
+      <view class="mode-seg">
+        <view
+          class="mode-opt {{viewMode === 'closet' ? 'active' : ''}}"
+          data-mode="closet"
+          bindtap="switchViewMode"
+        >
+          <text>衣柜</text>
+        </view>
+        <view
+          class="mode-opt {{viewMode === 'shelf' ? 'active' : ''}}"
+          data-mode="shelf"
+          bindtap="switchViewMode"
+        >
+          <text>货架</text>
+        </view>
+      </view>
+
+      <view class="mode-actions">
+        <view
+          wx:if="{{viewMode === 'closet' && decorateMode}}"
+          class="mini-action active"
+          bindtap="closeDecorateMode"
+        >
+          <text>完成装扮</text>
+        </view>
+        <view
+          wx:if="{{viewMode === 'closet' && !decorateMode}}"
+          class="mini-icon-btn {{filterOpen || keyword || onlyFav || colorSort || activeSeason !== '全部' ? 'active' : ''}}"
+          bindtap="toggleFilterDrawer"
+        >
+          <image
+            class="ico-xs"
+            src="/assets/icons/search{{filterOpen || keyword || onlyFav || colorSort || activeSeason !== '全部' ? primaryIconSuffix : iconSuffix}}.svg"
+            mode="aspectFit"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 货架模式常驻搜索与筛选；实景衣柜点右上角搜索图标才优雅展开 -->
+    <view wx:if="{{viewMode === 'shelf' || filterOpen}}" class="filter-collapse fade-in">
+      <view class="search-row">
+        <view class="search-box">
+          <image class="ico-sm search-ico" src="/assets/icons/search{{iconSuffix}}.svg" mode="aspectFit" />
+          <input
+            class="search-input"
+            placeholder="搜名称、品牌、色系或标签..."
+            placeholder-style="color: {{placeholderColor}};"
+            value="{{keyword}}"
+            bindinput="onKeywordInput"
+            confirm-type="search"
+            bindconfirm="loadGarments"
+          />
+          <view wx:if="{{keyword}}" class="clear-btn" bindtap="clearKeyword">
+            <image class="ico-xs" src="/assets/icons/close{{iconSuffix}}.svg" mode="aspectFit" />
+          </view>
+        </view>
+
+        <view class="icon-tool {{onlyFav ? 'active' : ''}}" bindtap="toggleOnlyFav">
+          <image
+            class="ico-sm"
+            src="/assets/icons/{{onlyFav ? 'star-fill' : 'star' + iconSuffix}}.svg"
+            mode="aspectFit"
+          />
+        </view>
+
+        <view
+          wx:if="{{viewMode === 'closet'}}"
+          class="sort-tool {{colorSort ? 'active' : ''}}"
+          bindtap="toggleColorSort"
+        >
+          <text>{{colorSort ? '已按色系' : '按色系'}}</text>
+        </view>
+        <view wx:else class="sort-tool {{sortMode !== 'default' ? 'active' : ''}}" bindtap="cycleSort">
+          <text>{{sortLabel}}</text>
+        </view>
+      </view>
+
+      <!-- 货架模式显示分类胶囊 -->
+      <scroll-view wx:if="{{viewMode === 'shelf'}}" class="pills-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="pills-track">
+          <view
+            class="pill {{activeCategory === 'all' ? 'active' : ''}}"
+            data-cat="all"
+            bindtap="onSelectCategory"
+          >
+            <text>全部</text>
+          </view>
+          <view
+            wx:for="{{categories}}"
+            wx:key="id"
+            class="pill {{activeCategory === item.id ? 'active' : ''}}"
+            data-cat="{{item.id}}"
+            bindtap="onSelectCategory"
+          >
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 季节与结果数 -->
+      <view class="subfilter-row">
+        <scroll-view class="season-scroll" scroll-x show-scrollbar="{{false}}">
+          <view class="season-track">
+            <view
+              class="season-pill {{activeSeason === '全部' ? 'active' : ''}}"
+              data-season="全部"
+              bindtap="onSelectSeason"
+            >全部</view>
+            <view
+              wx:for="{{seasons}}"
+              wx:key="*this"
+              class="season-pill {{activeSeason === item ? 'active' : ''}}"
+              data-season="{{item}}"
+              bindtap="onSelectSeason"
+            >{{item}}</view>
+          </view>
+        </scroll-view>
+        <text class="count-tag">{{initialLoading ? '同步中...' : displayGarments.length + ' 件'}}</text>
+      </view>
+    </view>
+    <view wx:if="{{listLoading && !initialLoading}}" class="top-loading-bar filter-load-bar"></view>
+  </view>
+
+  <!-- 主展示内容区 -->
+  <view class="gallery-wrap">
+    <!-- 后台排队入库实时状态条 -->
+    <view wx:if="{{queue.total > 0}}" class="wq-banner fade-in" bindtap="goAdd">
+      <view class="wq-left">
+        <view wx:if="{{queue.isRunning}}" class="wq-spin"></view>
+        <view wx:else class="wq-ok-dot"></view>
+        <view class="wq-txt">
+          <text class="wq-title">
+            {{queue.isRunning ? ('后台排队入库中 · 已完成 ' + queue.doneCount + '/' + queue.total) : ('后台入库完成 · 新增 ' + queue.doneCount + ' 件单品')}}
+          </text>
+          <text class="wq-sub" wx:if="{{queue.isRunning && queue.activeTask}}">
+            正在处理「{{queue.activeTask.label}}」· {{queue.activeTask.stageText}}
+          </text>
+          <text class="wq-sub" wx:elif="{{queue.errorCount > 0}}">
+            有 {{queue.errorCount}} 件失败，点击前往入库页重试
+          </text>
+          <text class="wq-sub" wx:else>新单品已自动同步到下方衣柜</text>
+        </view>
+      </view>
+      <text
+        wx:if="{{!queue.isRunning}}"
+        class="wq-clear"
+        catchtap="clearQueueDone"
+      >知道了</text>
+      <text wx:else class="wq-go">看队列</text>
+    </view>
+
+    <!-- 首次进入：影棚骨架屏 -->
+    <view wx:if="{{initialLoading && !connectError}}" class="grid-box {{prefs.gridCols === 3 ? 'cols-3' : 'cols-2'}}">
+      <view wx:for="{{[1, 2, 3, 4, 5, 6]}}" wx:key="*this" class="g-card skel-card">
+        <view class="g-thumb skel-thumb">
+          <view class="skel skel-img-box"></view>
+        </view>
+        <view class="g-info">
+          <view class="skel skel-title"></view>
+          <view class="skel-meta-row">
+            <view class="skel skel-sub"></view>
+            <view class="skel skel-pill"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 网络错误诊断卡 -->
+    <view wx:elif="{{connectError}}" class="card err-card fade-in">
+      <text class="err-title">连接云端服务失败</text>
+      <text class="err-msg">{{connectError}}</text>
+      <text wx:if="{{isDomainBlocked}}" class="err-tip">提示：当前体验/预览版使用了未备案域名，请点手机右上角「···」→「打开调试」，重启后即可正常连接！</text>
+      <view class="err-retry" bindtap="refreshAll">重新连接</view>
+    </view>
+
+    <!-- 空态引导 -->
+    <view wx:elif="{{displayGarments.length === 0}}" class="empty-box">
+      <view class="empty-circle">
+        <image class="ico-lg" src="/assets/icons/hanger{{iconSuffix}}.svg" mode="aspectFit" />
+      </view>
+      <text class="empty-title">{{onlyFav ? '还没有收藏的单品' : (stats.garment_count === 0 ? '欢迎来到你的专属 3D 衣柜' : '暂无符合条件的单品')}}</text>
+      <text class="empty-sub">{{onlyFav ? '点单品右上角星标即可快速收藏' : (stats.garment_count === 0 ? '每位微信用户都拥有独立私人衣柜，拍一张衣服照即可生成 3D 模型' : '试试切换分类或重置筛选条件')}}</text>
+      <view wx:if="{{onlyFav || keyword || activeCategory !== 'all' || activeSeason !== '全部'}}" class="reset-btn" bindtap="resetFilters">
+        重置筛选条件
+      </view>
+      <view wx:elif="{{stats.garment_count === 0}}" class="empty-actions">
+        <view class="reset-btn" bindtap="goAdd">拍第一件衣服</view>
+        <view class="seed-btn" bindtap="loadStarterDemo">{{seeding ? '正在载入...' : '先导入 4 件示例 3D 体验'}}</view>
+      </view>
+    </view>
+
+    <!-- ==================== 视图一：极简实景步入式衣帽间（换风格收进「我的」） ==================== -->
+    <view wx:elif="{{viewMode === 'closet'}}" class="lux-closet-wrap fade-in">
+      <!-- 实景照片级步入式衣帽间主舞台 -->
+      <view class="real-closet-stage {{closetCfg.isLightInterior ? 'is-light' : 'is-dark'}} {{decorateMode ? 'is-decorating' : ''}}">
+        <image class="real-closet-bg" src="{{closetCfg.interior}}" mode="scaleToFill" />
+
+        <!-- 分区 1：顶层精品展柜（包包 / 配饰） -->
+        <view
+          class="photo-zone zone-top"
+          style="top: {{closetCfg.zones.top.top}}%; height: {{closetCfg.zones.top.height}}%; left: {{closetCfg.zones.top.left}}%; right: {{closetCfg.zones.top.right}}%;"
+        >
+          <view class="pz-head">
+            <text class="pz-lbl">顶层展格 · 包配</text>
+            <text class="pz-cnt">{{closetZones.topShelf.length}}</text>
+          </view>
+          <scroll-view class="pz-scroll" scroll-x show-scrollbar="{{false}}">
+            <view class="pz-track shelf-align">
+              <view
+                wx:for="{{closetZones.topShelf}}"
+                wx:key="id"
+                class="pz-cubby {{selectedItem && selectedItem.id === item.id ? 'picked' : ''}}"
+                data-id="{{item.id}}"
+                bindtap="onClosetItemTap"
+                bindlongpress="onCardLongPress"
+              >
+                <image class="pz-cubby-img" src="{{item.cutout_full_url}}" mode="aspectFit" lazy-load />
+                <text class="pz-name">{{item.name}}</text>
+              </view>
+              <view class="pz-empty-mini" data-cat="bag" bindtap="goAddWithCategory">
+                <text>+ 放包配</text>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+
+        <!-- 分区 2：主挂衣区（上衣 / 外套 / 连衣裙 · 精准扣在实景金属挂杆上） -->
+        <view
+          class="photo-zone zone-hang-photo"
+          style="top: {{closetCfg.zones.hang.top}}%; height: {{closetCfg.zones.hang.height}}%; left: {{closetCfg.zones.hang.left}}%; right: {{closetCfg.zones.hang.right}}%;"
+        >
+          <scroll-view class="pz-scroll full-h" scroll-x show-scrollbar="{{false}}">
+            <view class="pz-track hang-align">
+              <view
+                wx:for="{{closetZones.hangers}}"
+                wx:key="id"
+                class="pz-hang-item {{selectedItem && selectedItem.id === item.id ? 'picked' : ''}}"
+                data-id="{{item.id}}"
+                bindtap="onClosetItemTap"
+                bindlongpress="onCardLongPress"
+              >
+                <image class="pz-hanger" src="/assets/icons/hanger-{{closetCfg.hangerTheme}}.svg" mode="aspectFit" />
+                <view class="pz-garment-box" style="margin-top: {{item.hangOffsetRpx}}rpx;">
+                  <image class="pz-garment-img" src="{{item.cutout_full_url}}" mode="aspectFit" lazy-load />
+                  <view wx:if="{{item.is_favorite}}" class="hang-fav-dot"></view>
+                </view>
+                <text class="pz-name">{{item.name}}</text>
+              </view>
+
+              <view class="pz-hang-item pz-empty-hang" data-cat="top" bindtap="goAddWithCategory">
+                <image class="pz-hanger ghost" src="/assets/icons/hanger-{{closetCfg.hangerTheme}}.svg" mode="aspectFit" />
+                <view class="pz-empty-card">
+                  <text class="pz-plus">+</text>
+                  <text class="pz-empty-txt">挂新衣</text>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+
+        <!-- 分区 3：中层抽拉裤架 / 内置金属裤杆（下装精准悬挂，绝不遮挡抽屉面板） -->
+        <view
+          class="photo-zone zone-pants-photo {{closetCfg.zones.pants.showRod ? 'has-pants-rod' : ''}}"
+          style="top: {{closetCfg.zones.pants.top}}%; height: {{closetCfg.zones.pants.height}}%; left: {{closetCfg.zones.pants.left}}%; right: {{closetCfg.zones.pants.right}}%;"
+        >
+          <view wx:if="{{closetCfg.zones.pants.showRod}}" class="pants-rod-bar">
+            <view class="pants-rod-cap left"></view>
+            <view class="pants-rod-cap right"></view>
+          </view>
+          <scroll-view class="pz-scroll full-h" scroll-x show-scrollbar="{{false}}">
+            <view class="pz-track {{closetCfg.zones.pants.showRod ? 'pants-rod-align' : 'pants-align'}}">
+              <view
+                wx:for="{{closetZones.pants}}"
+                wx:key="id"
+                class="pz-pants-item {{selectedItem && selectedItem.id === item.id ? 'picked' : ''}}"
+                data-id="{{item.id}}"
+                bindtap="onClosetItemTap"
+                bindlongpress="onCardLongPress"
+              >
+                <image class="pz-pants-clip" src="/assets/icons/hanger-pants-clip.svg" mode="aspectFit" />
+                <image class="pz-pants-img" src="{{item.cutout_full_url}}" mode="aspectFit" lazy-load />
+                <text class="pz-name">{{item.name}}</text>
+              </view>
+              <view class="pz-empty-mini {{closetCfg.zones.pants.showRod ? 'rod-offset' : ''}}" data-cat="bottom" bindtap="goAddWithCategory">
+                <text>+ 挂下装</text>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+
+        <!-- 分区 4：底层暖光鞋柜展台（鞋子） -->
+        <view
+          class="photo-zone zone-shoes-photo"
+          style="top: {{closetCfg.zones.shoes.top}}%; height: {{closetCfg.zones.shoes.height}}%; left: {{closetCfg.zones.shoes.left}}%; right: {{closetCfg.zones.shoes.right}}%;"
+        >
+          <scroll-view class="pz-scroll full-h" scroll-x show-scrollbar="{{false}}">
+            <view class="pz-track shelf-align">
+              <view
+                wx:for="{{closetZones.shoes}}"
+                wx:key="id"
+                class="pz-shoe-item {{selectedItem && selectedItem.id === item.id ? 'picked' : ''}}"
+                data-id="{{item.id}}"
+                bindtap="onClosetItemTap"
+                bindlongpress="onCardLongPress"
+              >
+                <image class="pz-shoe-img" src="{{item.cutout_full_url}}" mode="aspectFit" lazy-load />
+                <text class="pz-name">{{item.name}}</text>
+              </view>
+              <view class="pz-empty-mini" data-cat="shoes" bindtap="goAddWithCategory">
+                <text>+ 拍新鞋</text>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+
+        <!-- 装扮模式切换到「选柜门」或「贴柜门」时：原位展示闭合双开门供实时预览与贴纸 -->
+        <view wx:if="{{decorateMode && (diyTab === 'door' || (diyTab === 'sticker' && decorateSurface === 'doors'))}}" class="diy-door-preview">
+          <image class="diy-door-half" src="{{closetCfg.doorL}}" mode="scaleToFill" />
+          <image class="diy-door-half" src="{{closetCfg.doorR}}" mode="scaleToFill" />
+          <view class="diy-door-seam"></view>
+          <view class="diy-door-badge">{{closetCfg.doorName}} · 开门时贴纸会随门一起转动</view>
+        </view>
+
+        <!-- 正常浏览态：展示已保存的柜内贴纸（贴在柜内背板，层级在衣物之后不遮挡衣服裤子） -->
+        <view wx:if="{{!decorateMode && interiorStickers.length > 0}}" class="sticker-static-layer is-backwall">
+          <view
+            wx:for="{{interiorStickers}}"
+            wx:key="uid"
+            class="sticker-static-node {{item.wide ? 'is-wide' : ''}} {{item.isCustom ? 'is-photo-sticker' : ''}}"
+            style="left: {{item.xPct}}%; top: {{item.yPct}}%; transform: translate(-50%, -50%) scale({{item.scale}}) rotate({{item.rotate}}deg);"
+          >
+            <image class="sticker-img" src="{{item.src}}" mode="{{item.isCustom ? 'aspectFill' : 'aspectFit'}}" />
+          </view>
+        </view>
+
+        <!-- 选柜体/选柜门预览态：静态展示当前面贴纸（防误触拖动） -->
+        <view wx:if="{{decorateMode && diyTab !== 'sticker' && activeStickers.length > 0}}" class="sticker-static-layer">
+          <view
+            wx:for="{{activeStickers}}"
+            wx:key="uid"
+            class="sticker-static-node {{item.wide ? 'is-wide' : ''}} {{item.isCustom ? 'is-photo-sticker' : ''}}"
+            style="left: {{item.xPct}}%; top: {{item.yPct}}%; transform: translate(-50%, -50%) scale({{item.scale}}) rotate({{item.rotate}}deg);"
+          >
+            <image class="sticker-img" src="{{item.src}}" mode="{{item.isCustom ? 'aspectFill' : 'aspectFit'}}" />
+          </view>
+        </view>
+
+        <!-- 贴纸编辑态：原生 60fps 可拖拽贴纸画布 -->
+        <movable-area
+          wx:if="{{decorateMode && diyTab === 'sticker'}}"
+          class="sticker-edit-canvas"
+          bindtap="clearStickerSelection"
+        >
+          <movable-view
+            wx:for="{{activeStickers}}"
+            wx:key="uid"
+            class="sticker-mv {{selectedStickerUid === item.uid ? 'selected' : ''}}"
+            direction="all"
+            x="{{item.x}}"
+            y="{{item.y}}"
+            damping="45"
+            friction="8"
+            data-uid="{{item.uid}}"
+            bindchange="onStickerMove"
+            bindtouchend="onStickerTouchEnd"
+            catchtap="selectSticker"
+          >
+            <view
+              class="sticker-mv-inner {{item.wide ? 'is-wide' : ''}} {{item.isCustom ? 'is-photo-sticker' : ''}}"
+              style="transform: scale({{item.scale}}) rotate({{item.rotate}}deg);"
+            >
+              <image class="sticker-img" src="{{item.src}}" mode="{{item.isCustom ? 'aspectFill' : 'aspectFit'}}" />
+            </view>
+            <view
+              wx:if="{{selectedStickerUid === item.uid}}"
+              class="sticker-del-badge"
+              data-uid="{{item.uid}}"
+              catchtap="deleteSelectedSticker"
+            >×</view>
+          </movable-view>
+        </movable-area>
+      </view>
+    </view>
+
+    <!-- ==================== 视图二：货架画廊模式（保留原有 2/3 列卡片） ==================== -->
+    <view wx:else class="grid-box fade-in {{prefs.gridCols === 3 ? 'cols-3' : 'cols-2'}}">
+      <view
+        wx:for="{{displayGarments}}"
+        wx:key="id"
+        class="g-card"
+        data-id="{{item.id}}"
+        data-idx="{{index}}"
+        bindtap="openDetail"
+        bindlongpress="onCardLongPress"
+      >
+        <view class="g-thumb">
+          <view wx:if="{{item.badgeText}}" class="badge-3d wide">
+            <text>{{item.badgeText}}</text>
+          </view>
+
+          <view
+            class="fav-btn {{item.is_favorite ? 'liked' : ''}}"
+            data-id="{{item.id}}"
+            data-fav="{{item.is_favorite}}"
+            catchtap="toggleCardFav"
+          >
+            <image
+              class="fav-ico"
+              src="/assets/icons/{{item.is_favorite ? 'star-fill' : 'star' + iconSuffix}}.svg"
+              mode="aspectFit"
+            />
+          </view>
+
+          <image class="g-img" src="{{item.cutout_full_url}}" mode="aspectFit" lazy-load />
+        </view>
+
+        <view class="g-info">
+          <text class="g-name">{{item.name}}</text>
+          <view class="g-meta">
+            <view class="g-color">
+              <view class="color-dot" style="background: {{item.color_hex}};"></view>
+              <text class="g-sub-txt">{{item.brand ? item.brand : item.color_name}}</text>
+            </view>
+            <text
+              wx:if="{{prefs.wearCountMode === 'always' || (prefs.wearCountMode === 'smart' && item.wear_count > 0)}}"
+              class="wear-pill"
+            >穿{{item.wear_count}}次</text>
+            <text wx:elif="{{prefs.gridCols === 2}}" class="cat-mini">{{item.catLabel}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{displayGarments.length > 0 && viewMode === 'shelf'}}" class="gallery-hint">
+      长按任意单品可快捷打卡、送去穿搭台或移出衣柜
+    </view>
+  </view>
+
+  <!-- ==================== 实景衣柜「取出单品」精品浮层卡 ==================== -->
+  <view wx:if="{{selectedItem}}" class="pullout-mask" bindtap="closePullout">
+    <view class="pullout-sheet" catchtap="noop">
+      <view class="po-handle"></view>
+      <view class="po-top">
+        <view class="po-stage">
+          <image class="po-img" src="{{selectedItem.cutout_full_url}}" mode="aspectFit" />
+          <view wx:if="{{selectedItem.badgeText}}" class="po-badge-3d">
+            <text>{{selectedItem.badgeText}}</text>
+          </view>
+        </view>
+
+        <view class="po-info">
+          <view class="po-head-row">
+            <text class="po-name">{{selectedItem.name}}</text>
+            <view class="po-fav" bindtap="toggleSelectedFav">
+              <image
+                class="fav-ico"
+                src="/assets/icons/{{selectedItem.is_favorite ? 'star-fill' : 'star' + iconSuffix}}.svg"
+                mode="aspectFit"
+              />
+            </view>
+          </view>
+
+          <view class="po-chips">
+            <view class="po-chip">
+              <view class="color-dot" style="background: {{selectedItem.color_hex}};"></view>
+              <text>{{selectedItem.color_name}}</text>
+            </view>
+            <text class="po-chip">{{selectedItem.catLabel}}</text>
+            <text class="po-chip">{{selectedItem.season}}</text>
+          </view>
+
+          <text class="po-meta-line">
+            {{selectedItem.brand ? (selectedItem.brand + ' · ') : ''}}已穿 {{selectedItem.wear_count || 0}} 次
+          </text>
+        </view>
+      </view>
+
+      <view class="po-actions">
+        <view class="po-btn primary" bindtap="openSelectedDetail">
+          <text>查看详情</text>
+        </view>
+        <view class="po-btn secondary" bindtap="sendSelectedToStudio">
+          <text>拿去穿搭</text>
+        </view>
+        <view class="po-btn secondary" bindtap="wearSelected">
+          <text>今天穿它</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 衣柜四合一 DIY 定制工作台（柜体 / 柜门 / 衣架 / 贴纸+相册图） ==================== -->
+  <view wx:if="{{decorateMode}}" class="sticker-drawer fade-in">
+    <view class="sd-head">
+      <view class="sd-tabs">
+        <view
+          class="sd-tab {{diyTab === 'body' ? 'active' : ''}}"
+          data-tab="body"
+          bindtap="switchDiyTab"
+        >柜体</view>
+        <view
+          class="sd-tab {{diyTab === 'door' ? 'active' : ''}}"
+          data-tab="door"
+          bindtap="switchDiyTab"
+        >柜门</view>
+        <view
+          class="sd-tab {{diyTab === 'hanger' ? 'active' : ''}}"
+          data-tab="hanger"
+          bindtap="switchDiyTab"
+        >衣架</view>
+        <view
+          class="sd-tab {{diyTab === 'sticker' ? 'active' : ''}}"
+          data-tab="sticker"
+          bindtap="switchDiyTab"
+        >贴纸</view>
+      </view>
+      <view class="sd-head-btns">
+        <view class="sd-done-btn" bindtap="closeDecorateMode">完成</view>
+      </view>
+    </view>
+
+    <!-- Tab 1：16 款实景 / 纯色 / 卡通柜体自由挑选 -->
+    <view wx:if="{{diyTab === 'body'}}">
+      <view class="diy-group-bar">
+        <view class="diy-group-pills">
+          <text class="diy-group-pill {{bodyGroup === 'all' ? 'active' : ''}}" data-group="all" bindtap="switchBodyGroup">全部</text>
+          <text class="diy-group-pill {{bodyGroup === 'real' ? 'active' : ''}}" data-group="real" bindtap="switchBodyGroup">实景</text>
+          <text class="diy-group-pill {{bodyGroup === 'solid' ? 'active' : ''}}" data-group="solid" bindtap="switchBodyGroup">纯色</text>
+          <text class="diy-group-pill {{bodyGroup === 'cartoon' ? 'active' : ''}}" data-group="cartoon" bindtap="switchBodyGroup">卡通图案</text>
+        </view>
+        <text class="diy-cur-tag">{{closetCfg.bodyName}}</text>
+      </view>
+      <scroll-view class="sd-picker-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="sd-picker-track">
+          <view
+            wx:for="{{filteredClosetBodies}}"
+            wx:key="id"
+            class="diy-mat-item {{closetCfg.bodyId === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="pickClosetBody"
+          >
+            <view class="diy-mat-thumb">
+              <image class="diy-mat-img" src="{{item.interior}}" mode="scaleToFill" />
+              <view wx:if="{{closetCfg.bodyId === item.id}}" class="diy-mat-check">✓</view>
+            </view>
+            <text class="diy-mat-lbl">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- Tab 2：18 款实景 / 纯色 / 卡通双开柜门自由混搭 -->
+    <view wx:elif="{{diyTab === 'door'}}">
+      <view class="diy-group-bar">
+        <view class="diy-group-pills">
+          <text class="diy-group-pill {{doorGroup === 'all' ? 'active' : ''}}" data-group="all" bindtap="switchDoorGroup">全部</text>
+          <text class="diy-group-pill {{doorGroup === 'real' ? 'active' : ''}}" data-group="real" bindtap="switchDoorGroup">实景</text>
+          <text class="diy-group-pill {{doorGroup === 'solid' ? 'active' : ''}}" data-group="solid" bindtap="switchDoorGroup">纯色</text>
+          <text class="diy-group-pill {{doorGroup === 'cartoon' ? 'active' : ''}}" data-group="cartoon" bindtap="switchDoorGroup">卡通图案</text>
+        </view>
+        <text class="diy-cur-tag">{{closetCfg.doorName}}</text>
+      </view>
+      <scroll-view class="sd-picker-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="sd-picker-track">
+          <view
+            wx:for="{{filteredClosetDoors}}"
+            wx:key="id"
+            class="diy-mat-item {{closetCfg.doorId === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="pickClosetDoor"
+          >
+            <view class="diy-mat-thumb door-pair">
+              <image class="diy-door-mini" src="{{item.doorL}}" mode="scaleToFill" />
+              <image class="diy-door-mini" src="{{item.doorR}}" mode="scaleToFill" />
+              <view wx:if="{{closetCfg.doorId === item.id}}" class="diy-mat-check">✓</view>
+            </view>
+            <text class="diy-mat-lbl">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- Tab 3：12 款 DIY 定制衣架（简约 / 纯色 / 卡通） -->
+    <view wx:elif="{{diyTab === 'hanger'}}">
+      <view class="diy-group-bar">
+        <view class="diy-group-pills">
+          <text class="diy-group-pill {{hangerGroup === 'all' ? 'active' : ''}}" data-group="all" bindtap="switchHangerGroup">全部</text>
+          <text class="diy-group-pill {{hangerGroup === 'minimal' ? 'active' : ''}}" data-group="minimal" bindtap="switchHangerGroup">简约</text>
+          <text class="diy-group-pill {{hangerGroup === 'solid' ? 'active' : ''}}" data-group="solid" bindtap="switchHangerGroup">纯色</text>
+          <text class="diy-group-pill {{hangerGroup === 'cartoon' ? 'active' : ''}}" data-group="cartoon" bindtap="switchHangerGroup">卡通</text>
+        </view>
+        <text class="diy-cur-tag">{{closetCfg.hangerName}}</text>
+      </view>
+      <scroll-view class="sd-picker-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="sd-picker-track">
+          <view
+            wx:for="{{filteredClosetHangers}}"
+            wx:key="id"
+            class="diy-hanger-item {{closetCfg.hangerId === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="pickClosetHanger"
+          >
+            <view class="diy-hanger-thumb">
+              <image class="diy-hanger-img" src="{{item.src}}" mode="aspectFit" />
+              <view wx:if="{{closetCfg.hangerId === item.id}}" class="diy-mat-check">✓</view>
+            </view>
+            <text class="diy-mat-lbl">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- Tab 3：柜内 / 柜门自由贴纸 + 手机相册自定义贴纸 -->
+    <view wx:else>
+      <view wx:if="{{selectedStickerUid}}" class="sd-ctrl-bar">
+        <text class="sd-ctrl-hint">已选中 · 拖动摆放</text>
+        <view class="sd-ctrl-btns">
+          <view class="sd-ctrl-btn" data-delta="-0.15" bindtap="scaleSelectedSticker">缩小</view>
+          <view class="sd-ctrl-btn" data-delta="0.15" bindtap="scaleSelectedSticker">放大</view>
+          <view class="sd-ctrl-btn" data-delta="-15" bindtap="rotateSelectedSticker">左转</view>
+          <view class="sd-ctrl-btn" data-delta="15" bindtap="rotateSelectedSticker">右转</view>
+          <view class="sd-ctrl-btn danger" bindtap="deleteSelectedSticker">删除</view>
+        </view>
+      </view>
+      <view wx:else class="sd-surface-bar">
+        <view class="sd-sub-tabs">
+          <view
+            class="sd-sub-pill {{decorateSurface === 'interior' ? 'active' : ''}}"
+            data-surface="interior"
+            bindtap="switchDecorateSurface"
+          >贴柜内</view>
+          <view
+            class="sd-sub-pill {{decorateSurface === 'doors' ? 'active' : ''}}"
+            data-surface="doors"
+            bindtap="switchDecorateSurface"
+          >贴柜门</view>
+        </view>
+        <view class="sd-sub-actions">
+          <text class="sd-ghost-btn" bindtap="applyStarterStickers">一键简约</text>
+          <text class="sd-ghost-btn" bindtap="clearSurfaceStickers">清空</text>
+        </view>
+      </view>
+
+      <scroll-view class="sd-picker-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="sd-picker-track">
+          <!-- 从手机相册选图当自定义贴纸 -->
+          <view class="sd-sticker-item" bindtap="chooseAlbumSticker">
+            <view class="sd-sticker-thumb album-add">
+              <text class="album-plus">+</text>
+            </view>
+            <text class="sd-sticker-lbl">相册贴纸</text>
+          </view>
+
+          <!-- 用户已导入的相册贴纸库（长按可移出） -->
+          <view
+            wx:for="{{customStickers}}"
+            wx:key="id"
+            class="sd-sticker-item"
+            data-src="{{item.src}}"
+            data-id="{{item.id}}"
+            bindtap="addSavedCustomSticker"
+            bindlongpress="removeSavedCustomSticker"
+          >
+            <view class="sd-sticker-thumb photo-thumb">
+              <image class="sd-photo-img" src="{{item.src}}" mode="aspectFill" />
+            </view>
+            <text class="sd-sticker-lbl">我的图</text>
+          </view>
+
+          <!-- 12 款内置极简矢量贴纸 -->
+          <view
+            wx:for="{{stickerCatalog}}"
+            wx:key="key"
+            class="sd-sticker-item"
+            data-key="{{item.key}}"
+            bindtap="addSticker"
+          >
+            <view class="sd-sticker-thumb">
+              <image class="sd-sticker-svg" src="{{item.src}}" mode="aspectFit" />
+            </view>
+            <text class="sd-sticker-lbl">{{item.label}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- ==================== 开场动画：真实豪宅长虹玻璃双开门由远及近 -> 阻尼缓开 -> 呈现顶奢衣帽间 ==================== -->
+  <view
+    wx:if="{{introActive}}"
+    class="intro-overlay stage-{{introStage}} {{closetCfg.isLightInterior ? 'intro-light' : 'intro-dark'}}"
+    bindtap="skipIntro"
+  >
+    <view class="intro-scene">
+      <view class="intro-cabinet photo-cabinet">
+        <!-- 门内真实照片级衣帽间底图 + 真实衣服剪影 -->
+        <view class="intro-interior photo-interior">
+          <image class="intro-interior-bg" src="{{closetCfg.interior}}" mode="scaleToFill" />
+          <view class="intro-hang-real" style="top: {{closetCfg.zones.hang.top}}%; left: {{closetCfg.zones.hang.left}}%; right: {{closetCfg.zones.hang.right}}%;">
+            <view
+              wx:for="{{closetZones.hangers}}"
+              wx:key="id"
+              wx:if="{{index < 3}}"
+              class="intro-mini-item"
+            >
+              <image class="intro-mini-hanger" src="/assets/icons/hanger-{{closetCfg.hangerTheme}}.svg" mode="aspectFit" />
+              <image class="intro-mini-img" style="margin-top: {{item.introHangOffsetRpx}}rpx;" src="{{item.cutout_full_url}}" mode="aspectFit" />
+            </view>
+          </view>
+          <view class="intro-shoe-real" style="top: {{closetCfg.zones.shoes.top}}%; left: {{closetCfg.zones.shoes.left}}%; right: {{closetCfg.zones.shoes.right}}%;">
+            <image
+              wx:for="{{closetZones.shoes}}"
+              wx:key="id"
+              wx:if="{{index < 2}}"
+              class="intro-mini-shoe"
+              src="{{item.cutout_full_url}}"
+              mode="aspectFit"
+            />
+          </view>
+          <!-- 开门后同步呈现柜内 DIY 贴纸 -->
+          <view wx:if="{{interiorStickers.length > 0}}" class="intro-sticker-layer">
+            <view
+              wx:for="{{interiorStickers}}"
+              wx:key="uid"
+              class="intro-sticker-node {{item.wide ? 'is-wide' : ''}} {{item.isCustom ? 'is-photo-sticker' : ''}}"
+              style="left: {{item.xPct}}%; top: {{item.yPct}}%; transform: translate(-50%, -50%) scale({{item.scale}}) rotate({{item.rotate}}deg);"
+            >
+              <image class="sticker-img" src="{{item.src}}" mode="{{item.isCustom ? 'aspectFill' : 'aspectFit'}}" />
+            </view>
+          </view>
+        </view>
+
+        <!-- 左右两扇真实双开大门 + 随门 3D 一起旋转的 DIY 柜门贴纸 -->
+        <view class="intro-doors-wrap photo-doors-wrap">
+          <view class="door-seam-light"></view>
+          <view class="intro-door photo-door intro-door-left">
+            <image class="photo-door-img" src="{{closetCfg.doorL}}" mode="scaleToFill" />
+            <view
+              wx:for="{{doorStickersLeft}}"
+              wx:key="uid"
+              class="intro-door-sticker {{item.wide ? 'is-wide' : ''}} {{item.isCustom ? 'is-photo-sticker' : ''}}"
+              style="left: {{item.doorLeftPct}}%; top: {{item.yPct}}%; transform: translate(-50%, -50%) scale({{item.scale}}) rotate({{item.rotate}}deg);"
+            >
+              <image class="sticker-img" src="{{item.src}}" mode="{{item.isCustom ? 'aspectFill' : 'aspectFit'}}" />
+            </view>
+          </view>
+          <view class="intro-door photo-door intro-door-right">
+            <image class="photo-door-img" src="{{closetCfg.doorR}}" mode="scaleToFill" />
+            <view
+              wx:for="{{doorStickersRight}}"
+              wx:key="uid"
+              class="intro-door-sticker {{item.wide ? 'is-wide' : ''}} {{item.isCustom ? 'is-photo-sticker' : ''}}"
+              style="left: {{item.doorLeftPct}}%; top: {{item.yPct}}%; transform: translate(-50%, -50%) scale({{item.scale}}) rotate({{item.rotate}}deg);"
+            >
+              <image class="sticker-img" src="{{item.src}}" mode="{{item.isCustom ? 'aspectFill' : 'aspectFit'}}" />
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <text class="intro-skip-hint">
+        {{introStage === 'waiting' ? '正在整理衣柜里的单品...' : (introStage === 'opening' || introStage === 'fadeout' ? ('正在为你推开「' + themeName + '」衣帽间...') : '轻点任意处跳过')}}
+      </text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,240 @@
+<view class="app-shell theme-{{theme}}">
+  <view class="page-pad">
+    <view wx:if="{{refreshing && !initialLoading}}" class="top-loading-bar" style="margin-bottom: 18rpx;"></view>
+
+    <!-- 穿衣日历区块（默认折叠为最新 1 条） -->
+    <view class="sec-head">
+      <text class="sec-title">最近穿搭</text>
+      <text
+        wx:if="{{wearLogs.length > 1}}"
+        class="sec-toggle-btn"
+        bindtap="toggleLogsExpanded"
+      >{{logsExpanded ? '收起' : ('全部 ' + wearLogs.length + ' 条 ›')}}</text>
+    </view>
+
+    <!-- 首次加载骨架屏 -->
+    <view wx:if="{{initialLoading}}">
+      <view class="card log-card">
+        <view class="log-left">
+          <view class="skel" style="width: 68%; height: 28rpx;"></view>
+          <view class="skel" style="width: 44%; height: 22rpx; margin-top: 12rpx;"></view>
+        </view>
+        <view class="skel" style="width: 86rpx; height: 38rpx; border-radius: 999rpx;"></view>
+      </view>
+    </view>
+    <view wx:elif="{{wearLogs.length === 0}}" class="empty-tip fade-in">暂无打卡记录，点击下方穿搭的「今日穿」立即打卡</view>
+    <view wx:else class="log-list fade-in">
+      <view
+        wx:for="{{wearLogs}}"
+        wx:key="id"
+        wx:if="{{logsExpanded || index < 1}}"
+        class="card log-card"
+      >
+        <view class="log-left">
+          <text class="log-date">{{item.wear_date}} · {{item.outfit ? item.outfit.name : '穿搭记录'}}</text>
+          <text class="log-sub">{{item.mood}} {{item.weather}} {{item.note}}</text>
+        </view>
+        <text class="ootd-tag">OOTD</text>
+      </view>
+    </view>
+
+    <!-- 穿搭集区块 -->
+    <view class="sec-head" style="margin-top: 30rpx;">
+      <text class="sec-title">我的穿搭</text>
+      <text class="sec-badge">{{initialLoading ? '...' : displayOutfits.length}}</text>
+    </view>
+
+    <!-- 场合快捷筛选胶囊 -->
+    <scroll-view wx:if="{{outfits.length > 0}}" class="occ-scroll" scroll-x show-scrollbar="{{false}}">
+      <view class="occ-track">
+        <view
+          wx:for="{{occasionFilters}}"
+          wx:key="*this"
+          class="occ-pill {{activeOccasion === item ? 'active' : ''}}"
+          data-occ="{{item}}"
+          bindtap="selectOccasionFilter"
+        >{{item}}</view>
+      </view>
+    </scroll-view>
+
+    <view wx:if="{{initialLoading}}">
+      <view wx:for="{{[1, 2]}}" wx:key="*this" class="card outfit-card">
+        <view class="skel" style="height: 480rpx; border-radius: 22rpx; margin-bottom: 20rpx;"></view>
+        <view class="outfit-foot">
+          <view style="flex: 1;">
+            <view class="skel" style="width: 55%; height: 30rpx;"></view>
+            <view class="skel" style="width: 38%; height: 22rpx; margin-top: 10rpx;"></view>
+          </view>
+          <view style="display: flex; gap: 12rpx;">
+            <view class="skel" style="width: 112rpx; height: 58rpx; border-radius: 16rpx;"></view>
+            <view class="skel" style="width: 132rpx; height: 58rpx; border-radius: 16rpx;"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{displayOutfits.length === 0}}" class="empty-tip fade-in">
+      {{outfits.length === 0 ? '还没有保存过穿搭方案，去「穿搭台」搭配一套并保存吧' : '该场合下还没有保存的穿搭方案'}}
+    </view>
+
+    <view wx:else class="fade-in">
+      <view wx:for="{{displayOutfits}}" wx:key="id" class="card outfit-card">
+        <!-- 有 AI 生成大模型穿搭图时：同图自适配融边 Lookbook 封面卡片 -->
+        <view
+          wx:if="{{item.cover_full_url}}"
+          class="lookbook-stage"
+          data-idx="{{index}}"
+          bindtap="openGallery"
+        >
+          <image class="adapt-blur-bg" src="{{item.cover_full_url}}" mode="aspectFill" lazy-load="true" />
+          <image
+            class="lookbook-cover"
+            src="{{item.cover_full_url}}"
+            mode="aspectFit"
+            lazy-load="true"
+          />
+          <text class="occasion-pill">{{item.occasion}}</text>
+
+          <!-- 底部内嵌单品缩略角标 -->
+          <view class="stage-bottom-bar">
+            <view class="stage-thumbs">
+              <image
+                wx:for="{{item.items}}"
+                wx:for-item="piece"
+                wx:for-index="pIdx"
+                wx:key="garment_id"
+                wx:if="{{pIdx < 4}}"
+                class="stage-thumb"
+                src="{{piece.garment.cutout_full_url}}"
+                mode="aspectFit"
+              />
+            </view>
+          </view>
+        </view>
+
+        <!-- 无 AI 融合图时：展示平铺拼贴方案画布，同样支持点开全屏画廊 -->
+        <view
+          wx:else
+          class="mini-canvas bg-{{item.bg_style || 'studio-cool'}}"
+          data-idx="{{index}}"
+          bindtap="openGallery"
+        >
+          <image
+            wx:for="{{item.items}}"
+            wx:for-item="piece"
+            wx:key="garment_id"
+            class="mini-piece"
+            src="{{piece.garment.cutout_full_url}}"
+            mode="aspectFit"
+            style="left: calc({{piece.x}}% - 75rpx); top: calc({{piece.y}}% - 75rpx); transform: scale({{piece.scale * 0.78}}) rotate({{piece.rotation}}deg); z-index: {{piece.z_index}};"
+          />
+          <text class="occasion-pill">{{item.occasion}}</text>
+          <text class="canvas-open-hint">全屏浏览</text>
+        </view>
+
+        <view class="outfit-foot">
+          <view class="o-meta" data-idx="{{index}}" bindtap="openGallery">
+            <text class="o-name">{{item.name}}</text>
+            <text class="o-sub">{{item.items.length}} 件单品 · 已穿 {{item.wear_count}} 次</text>
+          </view>
+          <view class="o-actions">
+            <view class="act-soft" data-idx="{{index}}" bindtap="editOutfit">
+              <text>编辑</text>
+            </view>
+            <view class="act-warm" data-id="{{item.id}}" bindtap="wearToday">
+              <view wx:if="{{wearingId === item.id}}" class="mini-spinner"></view>
+              <text>{{wearingId === item.id ? '打卡中' : '今日穿'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 沉浸式全屏左右滑动穿搭画廊 (方案A) ==================== -->
+  <view wx:if="{{galleryOpen && currentGalleryOutfit}}" class="gal-overlay" catchtouchmove="noop">
+    <!-- 顶部计数与关闭 -->
+    <view class="gal-topbar">
+      <view class="gal-badges">
+        <text class="gal-counter">{{galleryIdx + 1}} / {{displayOutfits.length}}</text>
+        <text class="gal-occ">{{currentGalleryOutfit.occasion}}</text>
+      </view>
+      <view class="gal-close" bindtap="closeGallery">✕</view>
+    </view>
+
+    <!-- 中央可左右滑动的穿搭画廊 Swiper -->
+    <view class="gal-stage-wrap">
+      <swiper
+        class="gal-swiper"
+        current="{{galleryIdx}}"
+        duration="260"
+        bindchange="onGalleryChange"
+      >
+        <swiper-item wx:for="{{displayOutfits}}" wx:key="id" class="gal-slide">
+          <view wx:if="{{item.cover_full_url}}" class="gal-photo-frame">
+            <image class="adapt-blur-bg" src="{{item.cover_full_url}}" mode="aspectFill" />
+            <image
+              class="gal-photo"
+              src="{{item.cover_full_url}}"
+              mode="aspectFit"
+              data-url="{{item.cover_full_url}}"
+              bindtap="previewGalleryPhoto"
+            />
+          </view>
+          <view wx:else class="gal-collage-frame bg-{{item.bg_style || 'studio-cool'}}">
+            <image
+              wx:for="{{item.items}}"
+              wx:for-item="piece"
+              wx:key="garment_id"
+              class="gal-collage-piece"
+              src="{{piece.garment.cutout_full_url}}"
+              mode="aspectFit"
+              style="left: calc({{piece.x}}% - 105rpx); top: calc({{piece.y}}% - 105rpx); transform: scale({{piece.scale}}) rotate({{piece.rotation}}deg); z-index: {{piece.z_index}};"
+            />
+            <text class="gal-collage-note">尚未生成穿搭效果图 · 点下方「去编辑」可生成</text>
+          </view>
+        </swiper-item>
+      </swiper>
+
+      <!-- 快捷左右切换按钮（触屏滑动与点按均支持） -->
+      <view wx:if="{{displayOutfits.length > 1 && galleryIdx > 0}}" class="gal-nav gal-nav-prev" bindtap="prevGallery">‹</view>
+      <view wx:if="{{displayOutfits.length > 1 && galleryIdx < displayOutfits.length - 1}}" class="gal-nav gal-nav-next" bindtap="nextGallery">›</view>
+    </view>
+
+    <!-- 底部毛玻璃信息与快捷操作抽屉 -->
+    <view class="gal-sheet">
+      <view class="gal-sheet-head">
+        <view class="gal-title-box">
+          <text class="gal-name">{{currentGalleryOutfit.name}}</text>
+          <text class="gal-sub">{{currentGalleryOutfit.items.length}} 件单品 · 已穿 {{currentGalleryOutfit.wear_count}} 次</text>
+        </view>
+      </view>
+
+      <!-- 包含单品横向滚动预览（不加 enhanced 避免吞点击） -->
+      <scroll-view class="gal-pieces-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="gal-pieces-row">
+          <view wx:for="{{currentGalleryOutfit.items}}" wx:key="garment_id" class="gal-piece-chip">
+            <image class="gal-piece-img" src="{{item.garment.cutout_full_url}}" mode="aspectFit" />
+            <text class="gal-piece-name">{{item.garment.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 快捷操作按钮行 -->
+      <view class="gal-actions">
+        <view class="gal-btn gal-btn-primary" bindtap="wearGalleryOutfit">
+          <text>{{wearingId === currentGalleryOutfit.id ? '打卡中...' : '今日穿'}}</text>
+        </view>
+        <view wx:if="{{currentGalleryOutfit.cover_full_url}}" class="gal-btn gal-btn-ghost" bindtap="saveGalleryCover">
+          <text>存相册</text>
+        </view>
+        <view class="gal-btn gal-btn-ghost" bindtap="editGalleryOutfit">
+          <text>去编辑</text>
+        </view>
+        <view class="gal-btn gal-btn-danger" bindtap="deleteGalleryOutfit">
+          <text>删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

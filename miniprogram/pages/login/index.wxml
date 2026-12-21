@@ -1,0 +1,101 @@
+<view class="login-page">
+  <view class="bg-orb bg-orb-1"></view>
+  <view class="bg-orb bg-orb-2"></view>
+
+  <view class="login-wrap">
+    <!-- 顶部品牌标识 -->
+    <view class="brand-head">
+      <view class="brand-pill">
+        <view class="brand-dot"></view>
+        <text>SUHM</text>
+      </view>
+      <text class="hero-title">欢迎来到你的衣柜</text>
+      <text class="hero-sub">整理每一件衣服，记录日常穿搭</text>
+    </view>
+
+    <!-- 老用户数据提示 -->
+    <view wx:if="{{existingStats.garment_count > 0 || existingStats.outfit_count > 0}}" class="cloud-found-banner fade-in">
+      <view class="found-dot"></view>
+      <text class="found-txt">已找到你的衣柜 · {{existingStats.garment_count}} 件单品，{{existingStats.outfit_count}} 套穿搭</text>
+    </view>
+
+    <!-- 登录建档主卡片 -->
+    <view class="login-card">
+      <!-- 1. 微信头像一键选择 -->
+      <view class="avatar-sec">
+        <button class="ava-trigger" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+          <image wx:if="{{avatarPreview}}" class="ava-img" src="{{avatarPreview}}" mode="aspectFill" />
+          <view wx:else class="ava-placeholder">
+            <image class="ava-ico" src="/assets/icons/user.svg" mode="aspectFit" />
+          </view>
+          <view class="ava-cam-badge">
+            <image class="ava-cam-ico" src="/assets/icons/camera-white.svg" mode="aspectFit" />
+          </view>
+        </button>
+        <text class="ava-hint">{{avatarPreview ? '点击可更换头像' : '点击使用微信头像'}}</text>
+      </view>
+
+      <!-- 2. 微信昵称自动带出输入 -->
+      <view class="field-group">
+        <text class="field-lbl">你的昵称</text>
+        <view class="field-box">
+          <input
+            type="nickname"
+            class="nick-input"
+            value="{{nickname}}"
+            placeholder="点击使用微信昵称或自由输入"
+            placeholder-style="color: #9da4b0;"
+            maxlength="24"
+            bindinput="onNicknameInput"
+            bindblur="onNicknameInput"
+            bindchange="onNicknameInput"
+          />
+        </view>
+      </view>
+
+      <!-- 3. 性别选择 -->
+      <view class="field-group">
+        <text class="field-lbl">穿搭偏好</text>
+        <view class="gender-grid">
+          <view
+            class="gender-opt {{gender === 'female' ? 'active' : ''}}"
+            data-g="female"
+            bindtap="selectGender"
+          >
+            <view class="gender-head">
+              <text class="gender-title">女生</text>
+              <view class="gender-check">{{gender === 'female' ? '✓' : ''}}</view>
+            </view>
+            <text class="gender-sub">默认女模试穿</text>
+          </view>
+
+          <view
+            class="gender-opt {{gender === 'male' ? 'active' : ''}}"
+            data-g="male"
+            bindtap="selectGender"
+          >
+            <view class="gender-head">
+              <text class="gender-title">男生</text>
+              <view class="gender-check">{{gender === 'male' ? '✓' : ''}}</view>
+            </view>
+            <text class="gender-sub">默认男模试穿</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 4. 主登录按钮 -->
+      <view class="primary-login-btn {{submitting ? 'busy' : ''}}" bindtap="handleWechatLogin">
+        <view wx:if="{{submitting}}" class="login-spinner"></view>
+        <text class="primary-btn-txt">{{submitting ? '正在登录...' : '微信登录'}}</text>
+      </view>
+
+      <view class="quick-enter-btn" bindtap="handleQuickEnter">
+        <text>先随便逛逛</text>
+      </view>
+    </view>
+
+    <view class="trust-foot">
+      <text class="trust-txt">数据独立保存，仅本人可见</text>
+    </view>
+  </view>
+</view>

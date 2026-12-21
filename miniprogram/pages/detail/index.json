@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "单品详情",
+  "usingComponents": {
+    "xr-garment": "/components/xr-garment/index"
+  }
+}

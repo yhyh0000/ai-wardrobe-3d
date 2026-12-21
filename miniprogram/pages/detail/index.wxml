@@ -1,0 +1,300 @@
+<view class="app-shell theme-{{theme}}">
+  <!-- 首次加载单品轻量骨架屏 -->
+  <view class="page-pad" wx:if="{{loading && !garment}}">
+    <view class="skel" style="height: 76rpx; border-radius: 20rpx; margin-bottom: 18rpx;"></view>
+    <view class="stage-card detail-skel-stage">
+      <view class="orbit-loader">
+        <view class="orbit-ring"></view>
+        <view class="orbit-ring-inner"></view>
+        <view class="orbit-core"></view>
+      </view>
+      <text class="stage-load-title">正在载入高清单品...</text>
+    </view>
+    <view class="card spec-card">
+      <view class="skel" style="width: 58%; height: 38rpx; margin-bottom: 16rpx;"></view>
+      <view class="skel" style="width: 82%; height: 26rpx;"></view>
+    </view>
+  </view>
+
+  <view class="page-pad fade-in" wx:elif="{{garment}}">
+    <!-- 顶部双模式切换 -->
+    <view class="mode-bar">
+      <view class="mode-btn {{viewMode === 'parallax' ? 'active' : ''}}" data-mode="parallax" bindtap="switchMode">
+        <text>平面图</text>
+      </view>
+      <view class="mode-btn {{viewMode === 'xr3d' ? 'active' : ''}}" data-mode="xr3d" bindtap="switchMode">
+        <text>3D 视图</text>
+      </view>
+    </view>
+
+    <!-- 单品高清展示舞台 / 按需 3D 舞台 -->
+    <view class="stage-card">
+      <xr-garment
+        wx:if="{{viewMode === 'xr3d' && garment.model_3d_full_url && xrVisible && !editOpen}}"
+        disable-scroll
+        style="width: {{xrWidth}}px; height: {{xrHeight}}px; display: block;"
+        width="{{xrRenderWidth}}"
+        height="{{xrRenderHeight}}"
+        modelUrl="{{garment.model_3d_full_url}}"
+        autoSpin="{{autoSpin}}"
+        lightPreset="{{lightPreset}}"
+        viewAngle="{{viewAngle}}"
+        angleTick="{{angleTick}}"
+        bind:loaded="onXrLoaded"
+      />
+      <view
+        wx:else
+        class="parallax-stage"
+        bindtouchstart="onCardTouchStart"
+        bindtouchmove="onCardTouchMove"
+        bindtouchend="onCardTouchEnd"
+        bindtap="previewCutout"
+      >
+        <image
+          class="parallax-img"
+          src="{{showBackImage && garment.back_cutout_full_url ? garment.back_cutout_full_url : garment.cutout_full_url}}"
+          mode="aspectFit"
+          style="transform: perspective(900rpx) rotateX({{tiltX}}deg) rotateY({{tiltY}}deg);"
+        />
+        <view wx:if="{{garment.back_cutout_full_url}}" class="flip-pill" catchtap="toggleFlatSide">
+          切换{{showBackImage ? '正面' : (isShoes ? '内侧' : '背面')}}
+        </view>
+      </view>
+
+      <!-- 3D 网格解析中的柔和遮罩 -->
+      <view wx:if="{{viewMode === 'xr3d' && xrLoading && !upgrading}}" class="xr-loading-mask">
+        <view class="orbit-loader">
+          <view class="orbit-ring"></view>
+          <view class="orbit-ring-inner"></view>
+          <view class="orbit-core"></view>
+        </view>
+        <text class="stage-load-title">正在渲染 3D 模型...</text>
+      </view>
+
+      <!-- 实时 3D 重建 / AI 熨平进度遮罩 -->
+      <view wx:if="{{upgrading || ironing}}" class="progress-overlay">
+        <view class="progress-card">
+          <text class="p-title">{{ironing ? '正在熨平整理衣物' : '正在重建 3D 模型'}} ({{upgradeProgress}}%)</text>
+          <view class="p-track">
+            <view class="p-bar" style="width: {{upgradeProgress}}%;"></view>
+          </view>
+          <text class="p-msg">{{upgradeMessage}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 仅在切换到 3D 模式时展示视角与灯光控制条 -->
+    <view wx:if="{{viewMode === 'xr3d'}}" class="studio-bar">
+      <view class="angle-group">
+        <view class="s-pill {{viewAngle === 'front' && !autoSpin ? 'active' : ''}}" data-angle="front" bindtap="setAngle">正面</view>
+        <view class="s-pill {{viewAngle === 'side' && !autoSpin ? 'active' : ''}}" data-angle="side" bindtap="setAngle">侧面</view>
+        <view class="s-pill {{viewAngle === 'back' && !autoSpin ? 'active' : ''}}" data-angle="back" bindtap="setAngle">背面</view>
+        <view class="s-pill {{autoSpin ? 'active' : ''}}" bindtap="toggleSpin">{{autoSpin ? '旋转中' : '自动转'}}</view>
+      </view>
+      <view class="light-group">
+        <view class="l-dot l-nat {{lightPreset === 'natural' ? 'active' : ''}}" data-light="natural" bindtap="setLight"></view>
+        <view class="l-dot l-warm {{lightPreset === 'warm' ? 'active' : ''}}" data-light="warm" bindtap="setLight"></view>
+        <view class="l-dot l-dark {{lightPreset === 'dark' ? 'active' : ''}}" data-light="dark" bindtap="setLight"></view>
+      </view>
+    </view>
+
+    <view class="action-row">
+      <view class="btn-primary act-btn flex-main" bindtap="sendToStudio">
+        <text>去搭配</text>
+      </view>
+      <view wx:if="{{canIron}}" class="btn-soft act-btn" bindtap="ironGarment">
+        <text>{{ironing ? '整理中...' : '整理熨平'}}</text>
+      </view>
+      <view class="btn-soft act-btn" bindtap="markWorn">
+        <text>已穿 +1</text>
+      </view>
+    </view>
+
+    <!-- 极简单品信息卡 -->
+    <view class="card spec-card clean-info-card">
+      <view class="info-head">
+        <view class="info-title-col">
+          <text class="info-title">{{garment.name}}</text>
+          <text wx:if="{{garment.brand}}" class="info-brand">{{garment.brand}}</text>
+        </view>
+        <view class="info-head-actions">
+          <view class="fav-chip" bindtap="openEditSheet">
+            <text>编辑</text>
+          </view>
+          <view class="fav-chip" bindtap="toggleFav">
+            <image class="ico-sm" src="/assets/icons/{{garment.is_favorite ? 'star-fill' : 'star' + iconSuffix}}.svg" mode="aspectFit" />
+            <text>{{garment.is_favorite ? '已收藏' : '收藏'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="clean-meta-pills">
+        <view class="meta-pill">
+          <view class="color-dot" style="background:{{garment.color_hex}};"></view>
+          <text>{{garment.color_name}}</text>
+        </view>
+        <view class="meta-pill">{{categoryLabel}}</view>
+        <view class="meta-pill">{{garment.season || '四季'}}</view>
+        <view class="meta-pill">已穿 {{garment.wear_count || 0}} 次</view>
+      </view>
+
+      <view wx:if="{{garment.tags_list && garment.tags_list.length}}" class="tag-row">
+        <text wx:for="{{garment.tags_list}}" wx:key="*this" class="tag-chip"># {{item}}</text>
+      </view>
+
+      <view wx:if="{{garment.notes}}" class="info-note">
+        <text class="info-note-label">备注</text>
+        <text class="info-note-text">{{garment.notes}}</text>
+      </view>
+    </view>
+
+    <view class="card more-accordion">
+      <view class="more-head" bindtap="toggleMoreOpen">
+        <text class="more-title">更多操作</text>
+        <view class="more-right">
+          <text class="more-sub">{{garment.model_3d_meta.has_real_back ? '已补背面图' : '补拍 / 重建 3D / 删除'}}</text>
+          <image class="ico-xs more-chev {{moreOpen ? 'open' : ''}}" src="/assets/icons/chevron-right{{iconSuffix}}.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view wx:if="{{moreOpen}}" class="more-body fade-in">
+        <view class="more-btn-grid">
+          <view class="more-act-btn" bindtap="addOrUpdateBack">
+            <text>{{garment.model_3d_meta.has_real_back ? (isShoes ? '更换内侧图' : '更换背面图') : (isShoes ? '补拍内侧图' : '补拍背面图')}}</text>
+          </view>
+          <view class="more-act-btn" bindtap="upgrade3D">
+            <text>{{upgrading ? '重建中...' : '重建 3D 模型'}}</text>
+          </view>
+        </view>
+        <view class="more-del-btn" bindtap="removeGarment">
+          <text>从衣柜删除这件单品</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 单品属性编辑底部弹窗 -->
+  <view wx:if="{{editOpen}}" class="edit-mask" bindtap="closeEditSheet">
+    <view class="edit-sheet" catchtap="noop">
+      <view class="edit-sheet-head">
+        <text class="edit-sheet-title">编辑属性</text>
+        <view class="edit-close-btn" bindtap="closeEditSheet">
+          <image class="ico-sm" src="/assets/icons/close{{iconSuffix}}.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <scroll-view class="edit-scroll" scroll-y>
+        <view class="edit-scroll-inner">
+        <view class="edit-field">
+          <text class="edit-label">名称</text>
+          <input
+            class="edit-input"
+            value="{{editForm.name}}"
+            data-field="name"
+            bindinput="onEditInput"
+            placeholder="填写单品名称"
+            maxlength="40"
+          />
+        </view>
+
+        <view class="edit-field">
+          <text class="edit-label">品类</text>
+          <view class="edit-chip-grid">
+            <view
+              wx:for="{{categoryOptions}}"
+              wx:key="key"
+              class="edit-chip {{editForm.category === item.key ? 'active' : ''}}"
+              data-key="{{item.key}}"
+              bindtap="pickEditCategory"
+            >{{item.label}}</view>
+          </view>
+        </view>
+
+        <view class="edit-field">
+          <text class="edit-label">季节</text>
+          <view class="edit-chip-grid">
+            <view
+              wx:for="{{seasonOptions}}"
+              wx:key="*this"
+              class="edit-chip {{editForm.season === item ? 'active' : ''}}"
+              data-season="{{item}}"
+              bindtap="pickEditSeason"
+            >{{item}}</view>
+          </view>
+        </view>
+
+        <view class="edit-field">
+          <text class="edit-label">颜色</text>
+          <view class="color-swatch-grid">
+            <view
+              wx:for="{{colorPresets}}"
+              wx:key="hex"
+              class="color-swatch-pill {{editForm.color_hex === item.hex && editForm.color_name === item.name ? 'active' : ''}}"
+              data-name="{{item.name}}"
+              data-hex="{{item.hex}}"
+              bindtap="pickEditColor"
+            >
+              <view class="swatch-dot" style="background:{{item.hex}};"></view>
+              <text>{{item.name}}</text>
+            </view>
+          </view>
+          <view class="custom-color-row">
+            <view class="swatch-dot swatch-dot-lg" style="background:{{editForm.color_hex || '#888888'}};"></view>
+            <input
+              class="edit-input custom-color-input"
+              value="{{editForm.color_name}}"
+              data-field="color_name"
+              bindinput="onEditInput"
+              placeholder="也可自定义颜色名称，如：雾霾紫"
+              maxlength="16"
+            />
+          </view>
+        </view>
+
+        <view class="edit-field">
+          <text class="edit-label">品牌</text>
+          <input
+            class="edit-input"
+            value="{{editForm.brand}}"
+            data-field="brand"
+            bindinput="onEditInput"
+            placeholder="选填，例如：Uniqlo / Nike"
+            maxlength="32"
+          />
+        </view>
+
+        <view class="edit-field">
+          <text class="edit-label">标签</text>
+          <input
+            class="edit-input"
+            value="{{editForm.tags}}"
+            data-field="tags"
+            bindinput="onEditInput"
+            placeholder="多个标签用逗号隔开，如：百搭,通勤"
+            maxlength="80"
+          />
+        </view>
+
+        <view class="edit-field">
+          <text class="edit-label">备注</text>
+          <input
+            class="edit-input"
+            value="{{editForm.notes}}"
+            data-field="notes"
+            bindinput="onEditInput"
+            placeholder="选填，例如：尺码 M / 需手洗"
+            maxlength="120"
+          />
+        </view>
+        </view>
+      </scroll-view>
+
+      <view class="edit-sheet-foot">
+        <view class="btn-soft edit-foot-btn" bindtap="closeEditSheet">取消</view>
+        <view class="btn-primary edit-foot-btn edit-foot-save" bindtap="saveGarmentEdits">
+          {{editSaving ? '保存中...' : '保存修改'}}
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,12 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+backend/data
+backend/static/admin
+miniprogram
+gpu_worker
+docs
+.env
+*.log

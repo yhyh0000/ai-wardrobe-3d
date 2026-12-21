@@ -1,0 +1,236 @@
+<view class="app-shell theme-{{theme}}">
+  <view class="page-pad">
+    <!-- 后台排队入库进度卡片（仅在有队列任务时出现） -->
+    <view wx:if="{{queue.total > 0}}" class="card queue-card fade-in">
+      <view class="q-head" bindtap="toggleQueueExpand">
+        <view class="q-head-left">
+          <view wx:if="{{queue.isRunning}}" class="q-spinner"></view>
+          <view wx:else class="q-done-dot"></view>
+          <view class="q-head-txt">
+            <text class="q-title">
+              {{queue.isRunning ? ('后台排队处理中 · ' + queue.doneCount + '/' + queue.total) : ('队列已完成 · 共入库 ' + queue.doneCount + ' 件')}}
+            </text>
+            <text class="q-sub" wx:if="{{queue.isRunning && queue.activeTask}}">
+              当前：{{queue.activeTask.label}}（{{queue.activeTask.stageText}}）
+            </text>
+            <text class="q-sub" wx:elif="{{queue.errorCount > 0}}">
+              有 {{queue.errorCount}} 件处理失败，展开可一键重试
+            </text>
+            <text class="q-sub" wx:else>点击已入库单品可直接看 3D，或继续拍下一件</text>
+          </view>
+        </view>
+        <view class="q-head-actions">
+          <text
+            wx:if="{{queue.finishedCount > 0}}"
+            class="q-clear-btn"
+            catchtap="clearFinishedQueue"
+          >清空</text>
+          <text class="q-toggle">{{queueExpanded ? '收起' : '展开'}}</text>
+        </view>
+      </view>
+
+      <view class="q-bar-track">
+        <view class="q-bar-fill {{queue.isRunning ? 'active' : ''}}" style="width: {{queue.progressPct}}%;"></view>
+      </view>
+
+      <view wx:if="{{queueExpanded}}" class="q-list">
+        <view
+          wx:for="{{queue.tasks}}"
+          wx:key="uid"
+          class="q-item status-{{item.status}}"
+          data-id="{{item.garmentId}}"
+          bindtap="openQueuedGarment"
+        >
+          <image class="q-thumb" src="{{item.cutoutUrl || item.frontImage}}" mode="aspectFit" />
+          <view class="q-meta">
+            <view class="q-name-row">
+              <text class="q-name">{{item.finalName || item.label}}</text>
+              <text class="q-mode-pill">{{item.modeLabel}}</text>
+            </view>
+            <text class="q-stage">{{item.stageText}}</text>
+          </view>
+          <view class="q-right">
+            <view wx:if="{{item.status === 'running'}}" class="q-mini-spin"></view>
+            <text wx:elif="{{item.status === 'pending'}}" class="q-badge pending">排队中</text>
+            <text wx:elif="{{item.status === 'done'}}" class="q-badge done">看 3D</text>
+            <text
+              wx:elif="{{item.status === 'error'}}"
+              class="q-badge err"
+              data-uid="{{item.uid}}"
+              catchtap="retryQueueItem"
+            >重试</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 1. 紧凑品类选择 + 前置「批量传多张」入口 -->
+    <view class="card step-card compact">
+      <view class="cat-bar-head">
+        <text class="step-title">选择品类</text>
+        <view class="batch-pill-btn" bindtap="chooseBatchUpload">
+          <text>批量传多张</text>
+        </view>
+      </view>
+      <view class="cat-grid compact">
+        <view
+          wx:for="{{categories}}"
+          wx:key="id"
+          class="cat-chip {{categoryIdx === index ? 'active' : ''}}"
+          data-idx="{{index}}"
+          bindtap="selectCategory"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 2. 主拍照采集大舞台（正面主图 + 背面/内侧选填） -->
+    <view class="capture-row">
+      <view class="capture-slot main-slot" bindtap="chooseFront">
+        <view class="corner tl"></view>
+        <view class="corner tr"></view>
+        <view class="corner bl"></view>
+        <view class="corner br"></view>
+        <text class="slot-tag required">{{currentGuide.frontLabel}}</text>
+        <image wx:if="{{frontImage}}" class="slot-preview" src="{{frontImage}}" mode="aspectFit" />
+        <view wx:else class="slot-empty">
+          <view class="plus-circle main-cam-circle">
+            <image class="ico-md" src="/assets/icons/camera{{iconSuffix}}.svg" mode="aspectFit" />
+          </view>
+          <text class="slot-cta">点击拍照 / 选图</text>
+          <text class="slot-sub">{{currentGuide.frontSub}}</text>
+        </view>
+        <view wx:if="{{frontImage}}" class="slot-tools">
+          <view class="crop-pill" catchtap="cropFront">
+            <text>裁切去杂物</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="capture-slot sub-slot" bindtap="chooseBack">
+        <text class="slot-tag optional">{{currentGuide.backLabel}}</text>
+        <image wx:if="{{backImage}}" class="slot-preview" src="{{backImage}}" mode="aspectFit" />
+        <view wx:else class="slot-empty">
+          <view class="plus-circle">
+            <image class="ico-md" src="/assets/icons/camera{{iconSuffix}}.svg" mode="aspectFit" />
+          </view>
+          <text class="slot-cta">补拍{{isShoes ? '内侧' : '背面'}}</text>
+          <text class="slot-sub">{{currentGuide.backSub}}</text>
+        </view>
+        <view wx:if="{{backImage}}" class="clear-sub" catchtap="clearBack">
+          <image class="ico-xs" src="/assets/icons/close{{iconSuffix}}.svg" mode="aspectFit" />
+        </view>
+        <view wx:if="{{backImage}}" class="slot-tools">
+          <view class="crop-pill" catchtap="cropBack">
+            <text>裁切</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 两行清爽折叠配置（默认收起，首屏直接露出主按钮；想细调随时一键展开） -->
+    <view class="card opt-accordion">
+      <!-- 折叠项 A：图片处理 -->
+      <view class="acc-head" bindtap="toggleAiOpen">
+        <view class="acc-left">
+          <text class="acc-title">图片处理</text>
+        </view>
+        <view class="acc-right">
+          <text class="acc-summary">{{aiSummary}}</text>
+          <image class="ico-xs acc-chev {{aiOpen ? 'open' : ''}}" src="/assets/icons/chevron-right{{iconSuffix}}.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view wx:if="{{aiOpen}}" class="acc-body fade-in">
+        <view class="clean-seg">
+          <view class="c-opt {{cleanMode === 'smart' ? 'active' : ''}}" data-mode="smart" bindtap="setCleanMode">自动去背</view>
+          <view class="c-opt {{cleanMode === 'selfie' ? 'active' : ''}}" data-mode="selfie" bindtap="setCleanMode">自拍提取</view>
+          <view class="c-opt {{cleanMode === 'keep_all' ? 'active' : ''}}" data-mode="keep_all" bindtap="setCleanMode">保留原图</view>
+        </view>
+
+        <view wx:if="{{supportsFlatlay}}" class="acc-toggle-row">
+          <view class="toggle-txt">
+            <text class="t-name">自动熨平整理</text>
+            <text class="t-sub">拉直褶皱，整理成平整平铺图</text>
+          </view>
+          <switch checked="{{selfieFlatlay}}" color="{{themeAccent}}" bindchange="onToggleSelfieFlatlay" />
+        </view>
+
+        <view class="acc-toggle-row">
+          <view class="toggle-txt">
+            <text class="t-name">选图后手动裁切</text>
+            <text class="t-sub">杂物较多时可手动框选单品</text>
+          </view>
+          <switch checked="{{autoCrop}}" color="{{themeAccent}}" bindchange="onToggleAutoCrop" />
+        </view>
+
+        <view class="acc-toggle-row">
+          <view class="toggle-txt">
+            <text class="t-name">自动校正光线</text>
+            <text class="t-sub">修正室内偏黄暗光，还原原色</text>
+          </view>
+          <switch checked="{{enhanceLight}}" color="{{themeAccent}}" bindchange="onToggleEnhanceLight" />
+        </view>
+      </view>
+
+      <view class="acc-divider"></view>
+
+      <!-- 折叠项 B：名称、季节与标签（全部选填） -->
+      <view class="acc-head" bindtap="toggleMetaOpen">
+        <view class="acc-left">
+          <text class="acc-title">名称与标签（选填）</text>
+        </view>
+        <view class="acc-right">
+          <text class="acc-summary">{{metaSummary}}</text>
+          <image class="ico-xs acc-chev {{metaOpen ? 'open' : ''}}" src="/assets/icons/chevron-right{{iconSuffix}}.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view wx:if="{{metaOpen}}" class="acc-body fade-in">
+        <view class="field">
+          <text class="lbl">单品名称（留空自动命名）</text>
+          <input
+            class="ipt"
+            placeholder="{{isShoes ? '例如：极简白色德训鞋' : '例如：复古水洗牛仔夹克'}}"
+            placeholder-style="color: {{placeholderColor}};"
+            value="{{name}}"
+            bindinput="onInput"
+            data-key="name"
+          />
+        </view>
+
+        <view class="field">
+          <text class="lbl">适用季节</text>
+          <view class="season-row">
+            <view
+              wx:for="{{seasons}}"
+              wx:key="*this"
+              class="s-chip {{seasonIdx === index ? 'active' : ''}}"
+              data-idx="{{index}}"
+              bindtap="selectSeason"
+            >{{item}}</view>
+          </view>
+        </view>
+
+        <view class="row-2">
+          <view class="field flex1">
+            <text class="lbl">品牌</text>
+            <input class="ipt" placeholder="Nike / COS" placeholder-style="color: {{placeholderColor}};" value="{{brand}}" bindinput="onInput" data-key="brand" />
+          </view>
+          <view class="field flex1">
+            <text class="lbl">标签</text>
+            <input class="ipt" placeholder="百搭,通勤" placeholder-style="color: {{placeholderColor}};" value="{{tags}}" bindinput="onInput" data-key="tags" />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 首屏直达主提交按钮 -->
+    <view class="btn-primary submit-btn {{frontImage ? '' : 'is-idle'}}" bindtap="submitUpload">
+      <text>{{queue.isRunning ? '加入后台排队' : '存入衣柜'}}</text>
+    </view>
+
+    <text class="add-foot-note">提交后后台自动处理，可继续添加下一件</text>
+  </view>
+</view>

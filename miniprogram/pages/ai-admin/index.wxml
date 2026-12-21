@@ -1,0 +1,166 @@
+<view class="app-shell theme-{{theme}}">
+  <view class="page-pad">
+    <!-- 顶部当前生效状态卡 -->
+    <view class="card active-hero">
+      <view class="ah-top">
+        <view class="ah-pill">
+          <view class="ah-dot"></view>
+          <text>当前使用</text>
+        </view>
+        <view class="ah-add-btn" bindtap="openCreateForm">+ 添加</view>
+      </view>
+      <view wx:if="{{activeProvider}}" class="ah-main">
+        <text class="ah-name">{{activeProvider.name}}</text>
+        <text class="ah-model">{{activeProvider.model}}</text>
+        <text class="ah-url">{{activeProvider.api_base}}</text>
+      </view>
+      <view wx:else class="ah-empty">
+        <text class="ah-url">{{loading ? '加载中...' : '尚未配置供应商'}}</text>
+      </view>
+    </view>
+
+    <!-- 已保存供应商列表 -->
+    <view class="sec-title-row">
+      <text class="sec-title">供应商列表 ({{providers.length}})</text>
+      <text class="sec-tip">用于穿搭生成与衣物整理</text>
+    </view>
+
+    <view wx:if="{{loading && providers.length === 0}}" class="card p-card">
+      <view class="skel" style="width: 46%; height: 30rpx;"></view>
+      <view class="skel" style="width: 80%; height: 22rpx; margin-top: 14rpx;"></view>
+    </view>
+
+    <view wx:for="{{providers}}" wx:key="id" class="card p-card {{item.is_active ? 'is-active' : ''}}">
+      <view class="p-head">
+        <view class="p-title-wrap">
+          <text class="p-name">{{item.name}}</text>
+          <text wx:if="{{item.is_active}}" class="p-active-tag">生效中</text>
+        </view>
+        <text class="p-model-pill">{{item.model}}</text>
+      </view>
+      <text class="p-meta">{{item.api_base}}</text>
+      <text class="p-meta">Key: {{item.api_key_masked}}</text>
+
+      <view class="p-actions">
+        <view
+          wx:if="{{!item.is_active}}"
+          class="p-btn primary"
+          data-id="{{item.id}}"
+          bindtap="activateProvider"
+        >切换启用</view>
+        <view class="p-btn soft" data-idx="{{index}}" bindtap="openEditForm">编辑 / 探测</view>
+        <view
+          wx:if="{{providers.length > 1}}"
+          class="p-btn danger"
+          data-id="{{item.id}}"
+          data-name="{{item.name}}"
+          bindtap="deleteProvider"
+        >删除</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 新增 / 编辑供应商 & 模型探测弹窗 ==================== -->
+  <view wx:if="{{formOpen}}" class="modal-mask" bindtap="closeForm">
+    <view class="modal-sheet" catchtap="noop">
+      <view class="m-head">
+        <text class="m-title">{{editingId ? '编辑供应商与模型' : '新增生图供应商'}}</text>
+        <view class="m-close" bindtap="closeForm">✕</view>
+      </view>
+
+      <scroll-view class="m-scroll" scroll-y show-scrollbar="{{false}}">
+        <view class="f-group">
+          <text class="f-lbl">供应商名称</text>
+          <input
+            class="f-ipt"
+            placeholder="例如：SUHM 主站 / 备用中转"
+            placeholder-style="color: {{placeholderColor}};"
+            value="{{formName}}"
+            data-key="formName"
+            bindinput="onFormInput"
+          />
+        </view>
+
+        <view class="f-group">
+          <text class="f-lbl">API Base URL（OpenAI 兼容地址）</text>
+          <input
+            class="f-ipt"
+            placeholder="例如：https://api.openai.com/v1"
+            placeholder-style="color: {{placeholderColor}};"
+            value="{{formBase}}"
+            data-key="formBase"
+            bindinput="onFormInput"
+          />
+        </view>
+
+        <view class="f-group">
+          <text class="f-lbl">API Key</text>
+          <input
+            class="f-ipt"
+            password="true"
+            placeholder="{{editingId && editingKeyMasked ? ('已保存（' + editingKeyMasked + '），不修改可留空') : '输入 API Key（隐藏显示）'}}"
+            placeholder-style="color: {{placeholderColor}};"
+            value="{{formKey}}"
+            data-key="formKey"
+            bindinput="onFormInput"
+          />
+        </view>
+
+        <!-- 一键探测模型区 -->
+        <view class="probe-box">
+          <view class="probe-head">
+            <view>
+              <text class="f-lbl" style="margin-bottom: 4rpx;">目标生图模型</text>
+              <text class="probe-sub">{{probeInfo || '填好地址和 Key 后可一键探测上游模型'}}</text>
+            </view>
+            <view class="probe-btn {{probing ? 'busy' : ''}}" bindtap="probeModels">
+              <text>{{probing ? '探测中...' : '探测模型'}}</text>
+            </view>
+          </view>
+
+          <input
+            class="f-ipt"
+            placeholder="手动输入或点下方探测结果，如 gpt-image-1.5"
+            placeholder-style="color: {{placeholderColor}};"
+            value="{{formModel}}"
+            data-key="formModel"
+            bindinput="onFormInput"
+          />
+
+          <view wx:if="{{probedModels.length > 0}}" class="probe-result">
+            <input
+              class="probe-filter"
+              placeholder="筛选模型名（如 image / gpt / flux）"
+              placeholder-style="color: {{placeholderColor}};"
+              value="{{modelFilter}}"
+              bindinput="onModelFilterInput"
+            />
+            <view class="model-chips">
+              <view
+                wx:for="{{filteredModels}}"
+                wx:key="*this"
+                class="m-chip {{formModel === item ? 'active' : ''}} {{imageModelMap[item] ? 'is-img' : ''}}"
+                data-model="{{item}}"
+                bindtap="pickProbedModel"
+              >
+                <text>{{item}}</text>
+                <text wx:if="{{imageModelMap[item]}}" class="img-tag">图</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="active-switch-row">
+          <text class="f-lbl" style="margin-bottom: 0;">保存后立即启用此配置</text>
+          <switch checked="{{formSetActive}}" color="{{themeAccent}}" bindchange="onToggleSetActive" />
+        </view>
+      </scroll-view>
+
+      <view class="m-foot">
+        <view class="btn-primary save-btn {{saving ? 'busy' : ''}}" bindtap="saveProvider">
+          <text>{{saving ? '正在保存...' : '保存配置'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

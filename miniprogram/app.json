@@ -1,0 +1,60 @@
+{
+  "pages": [
+    "pages/wardrobe/index",
+    "pages/add/index",
+    "pages/studio/index",
+    "pages/outfits/index",
+    "pages/detail/index",
+    "pages/settings/index",
+    "pages/login/index",
+    "pages/ai-admin/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#f3f4f6",
+    "navigationBarTitleText": "3D 智能衣柜",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f3f4f6"
+  },
+  "tabBar": {
+    "color": "#8c93a0",
+    "selectedColor": "#111318",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/wardrobe/index",
+        "text": "衣柜",
+        "iconPath": "assets/tabbar/wardrobe.png",
+        "selectedIconPath": "assets/tabbar/wardrobe-active.png"
+      },
+      {
+        "pagePath": "pages/add/index",
+        "text": "入库",
+        "iconPath": "assets/tabbar/add.png",
+        "selectedIconPath": "assets/tabbar/add-active.png"
+      },
+      {
+        "pagePath": "pages/studio/index",
+        "text": "穿搭台",
+        "iconPath": "assets/tabbar/studio.png",
+        "selectedIconPath": "assets/tabbar/studio-active.png"
+      },
+      {
+        "pagePath": "pages/outfits/index",
+        "text": "穿搭集",
+        "iconPath": "assets/tabbar/outfits.png",
+        "selectedIconPath": "assets/tabbar/outfits-active.png"
+      },
+      {
+        "pagePath": "pages/settings/index",
+        "text": "我的",
+        "iconPath": "assets/tabbar/profile.png",
+        "selectedIconPath": "assets/tabbar/profile-active.png"
+      }
+    ]
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

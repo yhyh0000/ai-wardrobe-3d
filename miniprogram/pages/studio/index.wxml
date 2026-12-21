@@ -1,0 +1,402 @@
+<view class="app-shell theme-{{theme}}">
+  <view class="page-pad">
+    <!-- 顶部模式切换：模特试穿 ⇄ 平铺搭配 + 灵感搭 / 清空 -->
+    <view class="toolbar">
+      <view class="mode-seg">
+        <view
+          class="mode-opt {{studioMode === 'doll' ? 'active' : ''}}"
+          data-mode="doll"
+          bindtap="switchStudioMode"
+        >
+          <text>模特试穿</text>
+        </view>
+        <view
+          class="mode-opt {{studioMode === 'flat' ? 'active' : ''}}"
+          data-mode="flat"
+          bindtap="switchStudioMode"
+        >
+          <text>平铺搭配</text>
+        </view>
+      </view>
+
+      <view class="tool-actions">
+        <view class="mini-btn warm" bindtap="randomMix">
+          <text>灵感搭</text>
+        </view>
+        <view class="mini-btn" bindtap="clearAll">
+          <text>清空</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ==================== 模式一：多姿势无脸娃娃 + 纯手势拖动穿衣 + AI 整套融合 ==================== -->
+    <view wx:if="{{studioMode === 'doll'}}">
+      <view
+        class="tryon-stage bg-{{modelType}} pose-{{pose}} {{fusedUrl && !comparingOrig ? 'is-fused' : ''}}"
+        bindtap="clearActiveDollSlot"
+      >
+        <!-- Layer 0: 自适配融边画布 + 精确居中无脸姿势模特 / 完整自拍 / AI 实景大片 -->
+        <view class="doll-canvas">
+          <!-- 同图柔光自适配融边底色：彻底消除左右/上下留白割裂感（生图、自拍与无脸模全覆盖） -->
+          <image
+            class="stage-adapt-bg"
+            src="{{fusedUrl && !comparingOrig ? fusedUrl : currentModelSrc}}"
+            mode="aspectFill"
+          />
+
+          <image
+            wx:if="{{fusedUrl && !comparingOrig}}"
+            class="doll-layer z-fused"
+            src="{{fusedUrl}}"
+            mode="aspectFit"
+            catchtap="previewStageImage"
+          />
+          <image
+            wx:else
+            class="doll-layer z-base"
+            src="{{currentModelSrc}}"
+            mode="{{modelType === 'custom' ? 'aspectFit' : 'aspectFill'}}"
+          />
+        </view>
+
+        <!-- Layer 1: 纯手势自由拖动衣物层（仅挂载在衣物自身，绝不遮挡舞台与顶部/底部按钮） -->
+        <block wx:if="{{!fusedUrl || comparingOrig}}">
+          <view
+            wx:for="{{dollLayerList}}"
+            wx:key="uid"
+            class="doll-garment-box {{activeDollSlot === item.slotKey ? 'is-active' : ''}}"
+            data-slot="{{item.slotKey}}"
+            catchtouchstart="onGarmentTouchStart"
+            catchtouchmove="onGarmentTouchMove"
+            catchtouchend="onGarmentTouchEnd"
+            catchtap="selectDollSlot"
+            style="left: {{item.pxX}}px; top: {{item.pxY}}px; width: {{item.boxPx}}px; height: {{item.boxPx}}px; z-index: {{item.zIndex}};"
+          >
+            <image
+              class="doll-garment-img"
+              src="{{item.url}}"
+              mode="aspectFit"
+              style="transform: scale({{item.scale}}) rotate({{item.rotation}}deg);"
+            />
+          </view>
+        </block>
+
+        <!-- 右侧悬浮 Lookbook 鞋包配饰小卡 -->
+        <view wx:if="{{!fusedUrl && (wornBagUrl || wornShoesUrl || wornAccUrl)}}" class="lookbook-side-dock">
+          <view wx:if="{{wornAccUrl}}" class="lb-mini-card" data-slot="accessory" catchtap="removeSelectedSlot">
+            <image class="lb-mini-img" src="{{wornAccUrl}}" mode="aspectFit" />
+            <text class="lb-mini-tag">配饰</text>
+          </view>
+          <view wx:if="{{wornBagUrl}}" class="lb-mini-card" data-slot="bag" catchtap="removeSelectedSlot">
+            <image class="lb-mini-img" src="{{wornBagUrl}}" mode="aspectFit" />
+            <text class="lb-mini-tag">包包</text>
+          </view>
+          <view wx:if="{{wornShoesUrl}}" class="lb-mini-card" data-slot="shoes" catchtap="removeSelectedSlot">
+            <image class="lb-mini-img" src="{{wornShoesUrl}}" mode="aspectFit" />
+            <text class="lb-mini-tag">鞋履</text>
+          </view>
+        </view>
+
+        <!-- 左上角：无脸男模 / 女模 / 自传照 -->
+        <view class="tryon-float-tl">
+          <view
+            class="m-pill {{modelType === 'male' ? 'active' : ''}}"
+            data-type="male"
+            catchtap="switchModelType"
+          >男模</view>
+          <view
+            class="m-pill {{modelType === 'female' ? 'active' : ''}}"
+            data-type="female"
+            catchtap="switchModelType"
+          >女模</view>
+          <view
+            class="m-pill {{modelType === 'custom' ? 'active' : ''}}"
+            catchtap="chooseCustomModel"
+          >{{customModelPath ? '我的照' : '+自传照'}}</view>
+        </view>
+
+        <!-- 右上角：微调 / AI 融合 / 回换装 & 存相册 & 存穿搭集 -->
+        <view class="tryon-float-tr">
+          <view wx:if="{{fusedUrl && !tryonBusy}}" class="t-act-pill" catchtap="exitFusedView">回换装</view>
+          <view wx:if="{{fusedUrl && !tryonBusy}}" class="t-act-pill" catchtap="saveFusedToAlbum">存相册</view>
+          <view wx:if="{{fusedUrl && !tryonBusy}}" class="t-act-pill accent" catchtap="saveOutfit">{{saving ? '保存中' : '存穿搭集'}}</view>
+          <block wx:elif="{{selectedList.length > 0 && !tryonBusy}}">
+            <view
+              wx:if="{{dollLayerList.length > 0}}"
+              class="t-act-pill {{activeDollSlot ? 'accent' : ''}}"
+              catchtap="toggleTuneBar"
+            >微调</view>
+            <view class="t-act-pill accent" catchtap="runAiFusion">生成效果</view>
+          </block>
+        </view>
+
+        <!-- 左下角轻量提示 -->
+        <view wx:if="{{!activeDollSlot}}" class="tryon-float-bl">
+          <text class="tryon-badge">{{fusedUrl ? '点图看大图' : (dollLayerList.length > 0 ? '拖动调整位置，轻点缩放' : '点击下方单品上身')}}</text>
+        </view>
+
+        <!-- 底部悬浮轻量精调条（点击任意衣物即可弹出：缩放/倾角/置顶/复位） -->
+        <view wx:if="{{activeDollSlot && !fusedUrl}}" class="doll-tune-bar" catchtap="noop">
+          <view class="tune-head">
+            <text class="tune-title">{{activeDollName}} · 直接拖位置</text>
+            <view class="tune-head-acts">
+              <text class="tune-link" catchtap="bringDollLayerFront">置顶</text>
+              <text class="tune-link" catchtap="resetDollTune">复位</text>
+              <text class="tune-link done" catchtap="clearActiveDollSlot">完成</text>
+            </view>
+          </view>
+          <view class="tune-row">
+            <text class="tune-lbl">大小</text>
+            <slider
+              class="tune-slider"
+              min="65"
+              max="140"
+              value="{{activeScalePct}}"
+              activeColor="#181B20"
+              block-size="16"
+              bindchanging="onDollScale"
+              bindchange="onDollScale"
+            />
+            <text class="tune-val">{{activeScalePct}}%</text>
+          </view>
+          <view class="tune-row">
+            <text class="tune-lbl">倾角</text>
+            <slider
+              class="tune-slider"
+              min="-30"
+              max="30"
+              value="{{activeRotation}}"
+              activeColor="#181B20"
+              block-size="16"
+              bindchanging="onDollRotate"
+              bindchange="onDollRotate"
+            />
+            <text class="tune-val">{{activeRotation > 0 ? '+' + activeRotation : activeRotation}}°</text>
+          </view>
+        </view>
+
+        <!-- AI 融合或随机灵感搭加载遮罩 -->
+        <view wx:if="{{tryonBusy || mixing}}" class="studio-mix-mask">
+          <view class="orbit-loader">
+            <view class="orbit-ring"></view>
+            <view class="orbit-ring-inner"></view>
+            <view class="orbit-core"></view>
+          </view>
+          <text class="mix-load-txt">{{tryonBusy ? tryonStatusMsg : '正在挑选今日搭配...'}}</text>
+          <view wx:if="{{tryonBusy}}" class="tryon-prog-track">
+            <view class="tryon-prog-fill" style="width: {{tryonProgress}}%;"></view>
+          </view>
+          <text wx:if="{{tryonBusy}}" class="tryon-prog-sub">正在生成穿搭效果，请稍候...</text>
+        </view>
+      </view>
+
+      <!-- 独立横向预设姿势切换条（外置在舞台正下方，真机 100% 丝滑滑动与点击，永不与鞋包/拖衣冲突） -->
+      <view wx:if="{{modelType !== 'custom'}}" class="pose-bar-row">
+        <text class="pose-bar-lbl">姿势</text>
+        <scroll-view class="pose-bar-scroll" scroll-x show-scrollbar="{{false}}">
+          <view class="pose-bar-track">
+            <view
+              wx:for="{{poseOptions}}"
+              wx:key="id"
+              class="pose-chip {{pose === item.id ? 'active' : ''}}"
+              data-pose="{{item.id}}"
+              bindtap="switchPose"
+            >{{item.label}}</view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- AI 融合背景环境切换条（默认影棚 / 6 套实景预设 / +传自定义背景图） -->
+      <view class="pose-bar-row scene-bar-row">
+        <text class="pose-bar-lbl">背景</text>
+        <scroll-view class="pose-bar-scroll" scroll-x show-scrollbar="{{false}}">
+          <view class="pose-bar-track">
+            <view
+              wx:for="{{bgScenes}}"
+              wx:key="id"
+              class="pose-chip {{bgScene === item.id ? 'active' : ''}}"
+              data-scene="{{item.id}}"
+              bindtap="switchBgScene"
+            >{{item.label}}</view>
+            <view
+              class="pose-chip bg-upload-chip {{bgScene === 'custom_bg' && customBgPath ? 'active' : ''}}"
+              bindtap="chooseCustomBg"
+            >
+              <image wx:if="{{customBgPath}}" class="bg-mini-thumb" src="{{customBgPath}}" mode="aspectFill" />
+              <text>{{customBgPath ? '已选背景图' : '+传背景图'}}</text>
+              <text wx:if="{{customBgPath}}" class="bg-clear-x" catchtap="clearCustomBg">×</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+
+    <!-- ==================== 模式二：2D 平面拼贴画布 ==================== -->
+    <view wx:if="{{studioMode === 'flat'}}">
+      <view class="flat-swatches-row">
+        <text class="sw-lbl">画布底色</text>
+        <view class="swatches">
+          <view class="swatch sw-cool {{bgStyle === 'studio-cool' ? 'active' : ''}}" data-bg="studio-cool" bindtap="setBg"></view>
+          <view class="swatch sw-warm {{bgStyle === 'studio-warm' ? 'active' : ''}}" data-bg="studio-warm" bindtap="setBg"></view>
+          <view class="swatch sw-grid {{bgStyle === 'studio-grid' ? 'active' : ''}}" data-bg="studio-grid" bindtap="setBg"></view>
+          <view class="swatch sw-dark {{bgStyle === 'studio-dark' ? 'active' : ''}}" data-bg="studio-dark" bindtap="setBg"></view>
+        </view>
+      </view>
+
+      <movable-area class="studio-canvas bg-{{bgStyle}}" style="height: {{canvasPx}}px;">
+        <view wx:if="{{mixing}}" class="studio-mix-mask">
+          <view class="orbit-loader">
+            <view class="orbit-ring"></view>
+            <view class="orbit-ring-inner"></view>
+            <view class="orbit-core"></view>
+          </view>
+          <text class="mix-load-txt">正在挑选今日搭配...</text>
+        </view>
+
+        <view wx:elif="{{canvasItems.length === 0}}" class="canvas-empty">
+          <text class="empty-title {{bgStyle === 'studio-dark' ? 'on-dark' : ''}}">自由拼贴你的平面穿搭</text>
+          <text class="empty-tip {{bgStyle === 'studio-dark' ? 'on-dark' : ''}}">点下方衣服放到画布，或点「灵感搭」随机组合</text>
+        </view>
+
+        <movable-view
+          wx:for="{{canvasItems}}"
+          wx:key="uid"
+          class="drag-item {{selectedIdx === index ? 'selected' : ''}}"
+          direction="all"
+          x="{{item.pxX}}"
+          y="{{item.pxY}}"
+          data-idx="{{index}}"
+          bindchange="onDragChange"
+          bindtap="selectItem"
+          style="z-index: {{item.z_index}};"
+        >
+          <image
+            class="drag-img"
+            src="{{item.garment.cutout_full_url}}"
+            mode="aspectFit"
+            style="transform: scale({{item.scale}}) rotate({{item.rotation}}deg);"
+          />
+        </movable-view>
+      </movable-area>
+
+      <view wx:if="{{selectedIdx >= 0 && canvasItems[selectedIdx]}}" class="card ctrl-card">
+        <view class="ctrl-head">
+          <text class="ctrl-title">{{canvasItems[selectedIdx].garment.name}}</text>
+          <view class="ctrl-btns">
+            <view class="mini-btn" bindtap="bringFront">
+              <text>置顶</text>
+            </view>
+            <view class="mini-btn danger" bindtap="removeSelected">
+              <text>移除</text>
+            </view>
+          </view>
+        </view>
+        <view class="slider-line">
+          <text class="s-lbl">大小</text>
+          <slider
+            class="s-bar"
+            min="50"
+            max="150"
+            value="{{canvasItems[selectedIdx].scalePct}}"
+            activeColor="{{themeAccent}}"
+            block-size="18"
+            bindchanging="onScaleChange"
+            bindchange="onScaleChange"
+          />
+        </view>
+        <view class="slider-line">
+          <text class="s-lbl">倾角</text>
+          <slider
+            class="s-bar"
+            min="-35"
+            max="35"
+            value="{{canvasItems[selectedIdx].rotation}}"
+            activeColor="{{themeAccent}}"
+            block-size="18"
+            bindchanging="onRotChange"
+            bindchange="onRotChange"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 已穿单品快捷卸装条（点 × 秒脱任意单件） -->
+    <view wx:if="{{selectedList.length > 0}}" class="worn-bar-row">
+      <text class="worn-bar-lbl">已穿</text>
+      <scroll-view class="pose-bar-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="worn-bar-track">
+          <view
+            wx:for="{{selectedList}}"
+            wx:key="slotKey"
+            class="worn-mini-chip"
+            data-slot="{{item.slotKey}}"
+            bindtap="removeSelectedSlot"
+          >
+            <image class="worn-mini-img" src="{{item.garment.cutout_full_url}}" mode="aspectFit" />
+            <text class="worn-mini-txt">{{item.slotLabel}}</text>
+            <text class="worn-mini-x">×</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 底部衣柜单品快捷换装条 -->
+    <view class="picker-head-row">
+      <scroll-view class="cat-filter-scroll inline" scroll-x show-scrollbar="{{false}}">
+        <view class="cat-filter-track">
+          <view
+            wx:for="{{pickerCats}}"
+            wx:key="id"
+            class="cat-chip {{activePickerCat === item.id ? 'active' : ''}}"
+            data-cat="{{item.id}}"
+            bindtap="selectPickerCat"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+      <text class="section-cnt">{{loadingGarments ? '...' : filteredGarments.length + '件'}}</text>
+    </view>
+
+    <scroll-view class="picker-scroll" scroll-x show-scrollbar="{{false}}">
+      <view wx:if="{{loadingGarments && garments.length === 0}}" class="picker-track">
+        <view wx:for="{{[1, 2, 3, 4, 5]}}" wx:key="*this" class="pick-card">
+          <view class="skel pick-stage"></view>
+          <view class="skel" style="width: 82rpx; height: 18rpx; margin-top: 10rpx;"></view>
+        </view>
+      </view>
+      <view wx:else class="picker-track fade-in">
+        <view
+          wx:for="{{filteredGarments}}"
+          wx:key="id"
+          class="pick-card {{selectedIdMap[item.id] ? 'is-worn' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onPickGarment"
+        >
+          <view wx:if="{{selectedIdMap[item.id]}}" class="worn-tag">已穿</view>
+          <view class="pick-stage">
+            <image class="pick-img" src="{{item.cutout_full_url}}" mode="aspectFit" />
+          </view>
+          <text class="pick-name">{{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 保存穿搭方案 -->
+    <view class="save-row">
+      <input
+        class="save-ipt"
+        placeholder="命名这套穿搭"
+        placeholder-style="color: {{placeholderColor}}"
+        value="{{outfitName}}"
+        bindinput="onNameInput"
+      />
+      <picker range="{{occasions}}" value="{{occasionIdx}}" bindchange="onOccasionChange">
+        <view class="save-picker">{{occasions[occasionIdx]}} ▾</view>
+      </picker>
+    </view>
+
+    <button class="btn-primary {{saving ? 'is-busy' : ''}}" bindtap="saveOutfit" disabled="{{saving}}">
+      <view wx:if="{{saving}}" class="btn-spin"></view>
+      <text>{{saving ? '保存中...' : '保存穿搭'}}</text>
+    </button>
+  </view>
+</view>

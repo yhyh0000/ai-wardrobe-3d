@@ -1,0 +1,261 @@
+<view class="app-shell theme-{{theme}}">
+  <view class="page-pad">
+    <!-- 顶部微信个人名片 + 衣橱数据总览 -->
+    <view class="me-hero-card">
+      <view wx:if="{{profileLoading}}" class="me-top-row">
+        <view class="skel me-skel-ava"></view>
+        <view class="me-info">
+          <view class="skel" style="width: 48%; height: 32rpx; opacity: 0.28;"></view>
+          <view class="skel" style="width: 72%; height: 22rpx; margin-top: 12rpx; opacity: 0.2;"></view>
+        </view>
+      </view>
+      <view wx:else class="me-top-row fade-in">
+        <button class="me-ava-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+          <image
+            wx:if="{{profile.avatar_full_url}}"
+            class="me-ava-photo"
+            src="{{profile.avatar_full_url}}"
+            mode="aspectFill"
+          />
+          <image
+            wx:else
+            class="ico-md"
+            src="/assets/icons/user-white.svg"
+            mode="aspectFit"
+          />
+        </button>
+        <view class="me-info">
+          <view class="me-nick-line">
+            <input
+              type="nickname"
+              class="me-nick-ipt"
+              value="{{profile.nickname}}"
+              placeholder="点击同步微信昵称"
+              placeholder-style="color: rgba(255,255,255,0.52);"
+              bindblur="onNicknameSave"
+              bindconfirm="onNicknameSave"
+            />
+            <text wx:if="{{profile.uid_tag}}" class="me-uid">#{{profile.uid_tag}}</text>
+          </view>
+          <text class="me-sub">SUHM 私人衣柜</text>
+        </view>
+      </view>
+
+      <view class="me-hero-divider"></view>
+
+      <view class="me-stats-row">
+        <view class="me-stats-left">
+          <view class="me-stat-unit">
+            <text class="me-stat-num">{{stats.garment_count}}</text>
+            <text class="me-stat-lbl">单品</text>
+          </view>
+          <view class="me-stat-sep"></view>
+          <view class="me-stat-unit">
+            <text class="me-stat-num">{{stats.outfit_count}}</text>
+            <text class="me-stat-lbl">穿搭</text>
+          </view>
+          <view class="me-stat-sep"></view>
+          <view class="me-stat-unit">
+            <text class="me-stat-num">{{stats.wear_log_count}}</text>
+            <text class="me-stat-lbl">打卡</text>
+          </view>
+        </view>
+
+        <view class="me-mix-btn" bindtap="quickRandomOutfit">
+          <text>灵感搭</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分组 1：衣柜与外观 -->
+    <view class="group-label">衣柜与外观</view>
+    <view class="card menu-group">
+      <view class="menu-row" bindtap="goDecorateCloset">
+        <view class="menu-main">
+          <text class="menu-title">装扮衣柜</text>
+          <text class="menu-sub">{{stickerSummary}}</text>
+        </view>
+        <image class="ico-xs menu-chev" src="/assets/icons/chevron-right{{iconSuffix}}.svg" mode="aspectFit" />
+      </view>
+
+      <view class="menu-divider"></view>
+
+      <view class="menu-row" bindtap="openThemeSheet">
+        <view class="menu-main">
+          <text class="menu-title">外观主题</text>
+          <text class="menu-sub">切换页面配色风格</text>
+        </view>
+        <text class="menu-val">{{themeName}}</text>
+        <image class="ico-xs menu-chev" src="/assets/icons/chevron-right{{iconSuffix}}.svg" mode="aspectFit" />
+      </view>
+
+      <view class="menu-divider"></view>
+
+      <view class="menu-row" bindtap="goPreviewDoorIntro">
+        <view class="menu-main">
+          <text class="menu-title">开门预览</text>
+          <text class="menu-sub">查看衣柜开门效果</text>
+        </view>
+        <image class="ico-xs menu-chev" src="/assets/icons/chevron-right{{iconSuffix}}.svg" mode="aspectFit" />
+      </view>
+    </view>
+
+    <!-- 分组 2：通用设置 -->
+    <view class="group-label">设置</view>
+    <view class="card menu-group">
+      <view class="menu-row" bindtap="openPrefSheet">
+        <view class="menu-main">
+          <text class="menu-title">通用偏好</text>
+          <text class="menu-sub">{{prefSummary}}</text>
+        </view>
+        <image class="ico-xs menu-chev" src="/assets/icons/chevron-right{{iconSuffix}}.svg" mode="aspectFit" />
+      </view>
+
+      <!-- 仅管理员可见 -->
+      <block wx:if="{{profile.is_owner}}">
+        <view class="menu-divider"></view>
+        <view class="menu-row" bindtap="goAiAdmin">
+          <view class="menu-main">
+            <text class="menu-title">生图引擎</text>
+            <text class="menu-sub">{{aiProviderSummary}}</text>
+          </view>
+          <text class="menu-badge">管理</text>
+          <image class="ico-xs menu-chev" src="/assets/icons/chevron-right{{iconSuffix}}.svg" mode="aspectFit" />
+        </view>
+      </block>
+    </view>
+
+    <!-- 退出登录 -->
+    <view class="logout-btn" bindtap="handleLogout">
+      <text class="logout-txt">退出登录</text>
+    </view>
+
+    <!-- 底部极简版本号 -->
+    <view class="ver-footer">
+      <text class="ver-txt">{{versionText}}</text>
+    </view>
+  </view>
+
+  <!-- ==================== 底部抽屉 1：空间配色主题选择 ==================== -->
+  <view wx:if="{{themeSheetOpen}}" class="sheet-mask" bindtap="closeSheets">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head">
+        <view>
+          <text class="sheet-title">空间配色主题</text>
+          <text class="sheet-sub">默认只换全局配色，保留你 DIY 的衣柜与衣架</text>
+        </view>
+        <view class="sheet-done" bindtap="closeSheets">完成</view>
+      </view>
+
+      <view class="sync-closet-row">
+        <text class="sync-closet-txt">切换时同步重置为该主题默认衣柜</text>
+        <switch checked="{{syncClosetOnTheme}}" color="{{themeAccent}}" bindchange="onToggleSyncCloset" />
+      </view>
+
+      <scroll-view class="sheet-scroll" scroll-y show-scrollbar="{{false}}">
+        <view class="theme-list">
+          <view
+            wx:for="{{themeList}}"
+            wx:key="id"
+            class="sheet-theme-card {{theme === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="selectTheme"
+          >
+            <view class="closet-thumb-box sm">
+              <image class="closet-thumb-img" src="{{item.closet.interior}}" mode="scaleToFill" lazy-load />
+            </view>
+            <view class="theme-meta">
+              <view class="theme-row-top">
+                <view class="theme-title-wrap">
+                  <text class="theme-name">{{item.name}}</text>
+                  <text class="theme-badge">{{item.badge}}</text>
+                </view>
+                <view class="radio-ring {{theme === item.id ? 'checked' : ''}}">
+                  <text wx:if="{{theme === item.id}}" class="radio-check-txt">✓</text>
+                </view>
+              </view>
+              <text class="theme-desc">{{item.desc}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- ==================== 底部抽屉 2：展示与 3D 偏好 ==================== -->
+  <view wx:if="{{prefSheetOpen}}" class="sheet-mask" bindtap="closeSheets">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-head">
+        <view>
+          <text class="sheet-title">展示与 3D 偏好</text>
+          <text class="sheet-sub">修改后立即实时生效</text>
+        </view>
+        <view class="sheet-done" bindtap="closeSheets">完成</view>
+      </view>
+
+      <view class="sheet-pref-body">
+        <view class="pref-row">
+          <view class="pref-info">
+            <text class="pref-title">默认穿搭模特</text>
+            <text class="pref-sub">同步穿搭台默认男模 / 女模</text>
+          </view>
+          <view class="seg-ctrl">
+            <view class="seg-item {{profile.gender === 'male' ? 'active' : ''}}" data-g="male" bindtap="setGender">男</view>
+            <view class="seg-item {{profile.gender === 'female' ? 'active' : ''}}" data-g="female" bindtap="setGender">女</view>
+            <view class="seg-item {{profile.gender === 'unisex' ? 'active' : ''}}" data-g="unisex" bindtap="setGender">通用</view>
+          </view>
+        </view>
+
+        <view class="pref-divider"></view>
+
+        <view class="pref-row">
+          <view class="pref-info">
+            <text class="pref-title">货架模式排布</text>
+            <text class="pref-sub">衣服较多时可切三列紧凑墙</text>
+          </view>
+          <view class="seg-ctrl">
+            <view class="seg-item {{prefs.gridCols === 2 ? 'active' : ''}}" data-cols="2" bindtap="setGridCols">双列</view>
+            <view class="seg-item {{prefs.gridCols === 3 ? 'active' : ''}}" data-cols="3" bindtap="setGridCols">三列</view>
+          </view>
+        </view>
+
+        <view class="pref-divider"></view>
+
+        <view class="pref-block">
+          <view class="pref-info">
+            <text class="pref-title">穿着次数标签</text>
+          </view>
+          <view class="chip-row">
+            <view class="pref-chip {{prefs.wearCountMode === 'smart' ? 'active' : ''}}" data-mode="smart" bindtap="setWearMode">穿过才显示</view>
+            <view class="pref-chip {{prefs.wearCountMode === 'always' ? 'active' : ''}}" data-mode="always" bindtap="setWearMode">始终显示</view>
+            <view class="pref-chip {{prefs.wearCountMode === 'hide' ? 'active' : ''}}" data-mode="hide" bindtap="setWearMode">隐藏次数</view>
+          </view>
+        </view>
+
+        <view class="pref-divider"></view>
+
+        <view class="pref-block">
+          <view class="pref-info">
+            <text class="pref-title">3D 默认光效</text>
+          </view>
+          <view class="chip-row">
+            <view class="pref-chip {{prefs.default3dLight === 'auto' ? 'active' : ''}}" data-light="auto" bindtap="setDefaultLight">跟随主题</view>
+            <view class="pref-chip {{prefs.default3dLight === 'natural' ? 'active' : ''}}" data-light="natural" bindtap="setDefaultLight">自然棚拍</view>
+            <view class="pref-chip {{prefs.default3dLight === 'warm' ? 'active' : ''}}" data-light="warm" bindtap="setDefaultLight">暖调漫射</view>
+            <view class="pref-chip {{prefs.default3dLight === 'dark' ? 'active' : ''}}" data-light="dark" bindtap="setDefaultLight">暗调展厅</view>
+          </view>
+        </view>
+
+        <view class="pref-divider"></view>
+
+        <view class="pref-row">
+          <view class="pref-info">
+            <text class="pref-title">本地图片缓存</text>
+            <text class="pref-sub">当前占用 {{cacheSizeText}}（超限自动回收）</text>
+          </view>
+          <view class="cache-clear-btn" bindtap="clearLocalCache">{{clearingCache ? '清理中...' : '清理缓存'}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

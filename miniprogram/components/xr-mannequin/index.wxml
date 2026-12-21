@@ -1,0 +1,95 @@
+<xr-scene id="xr-mannequin-scene" bind:ready="handleReady">
+  <xr-assets bind:loaded="handleAssetsLoaded">
+    <xr-asset-load wx:if="{{mannequinUrl}}" type="gltf" asset-id="{{mannequinAssetId}}" src="{{mannequinUrl}}" />
+    <xr-asset-load wx:if="{{slotTop && slotTop.url}}" type="gltf" asset-id="{{slotTop.assetId}}" src="{{slotTop.url}}" />
+    <xr-asset-load wx:if="{{slotOuter && slotOuter.url}}" type="gltf" asset-id="{{slotOuter.assetId}}" src="{{slotOuter.url}}" />
+    <xr-asset-load wx:if="{{slotBottom && slotBottom.url}}" type="gltf" asset-id="{{slotBottom.assetId}}" src="{{slotBottom.url}}" />
+    <xr-asset-load wx:if="{{slotDress && slotDress.url}}" type="gltf" asset-id="{{slotDress.assetId}}" src="{{slotDress.url}}" />
+    <xr-asset-load wx:if="{{slotShoes && slotShoes.url}}" type="gltf" asset-id="{{slotShoes.assetId}}" src="{{slotShoes.url}}" />
+    <xr-asset-load wx:if="{{slotBag && slotBag.url}}" type="gltf" asset-id="{{slotBag.assetId}}" src="{{slotBag.url}}" />
+    <xr-asset-load wx:if="{{slotAccessory && slotAccessory.url}}" type="gltf" asset-id="{{slotAccessory.assetId}}" src="{{slotAccessory.url}}" />
+  </xr-assets>
+
+  <!-- 极简高定三点棚拍布光 -->
+  <xr-light type="ambient" color="{{ambientColor}}" intensity="{{ambientIntensity}}" />
+  <xr-light type="directional" rotation="32 38 0" color="{{keyColor}}" intensity="{{keyIntensity}}" />
+  <xr-light type="directional" rotation="-18 -142 0" color="{{rimColor}}" intensity="{{rimIntensity}}" />
+
+  <!-- 居中舞台根节点：单指 360° 旋转围绕人台腰胸中心转动 -->
+  <xr-node node-id="mannequin-root" position="0 0 0" rotation="0 {{yaw}} 0">
+    <!-- 将脚底 y=0 下移 0.85m，使身高 1.72m 的 3D 模特完美居中于镜头视野 -->
+    <xr-node node-id="mannequin-stage" position="0 -0.85 0">
+      <xr-gltf
+        wx:if="{{mannequinUrl}}"
+        node-id="mannequin-body"
+        model="{{mannequinAssetId}}"
+        position="0 0 0"
+        scale="1 1 1"
+      />
+
+      <!-- 7 大真实人体穿戴槽位（内搭 -> 外套 / 连衣裙 / 下装 / 双脚鞋 / 挎包 / 配饰） -->
+      <xr-gltf
+        wx:if="{{slotTop && slotTop.url}}"
+        node-id="wear-top"
+        model="{{slotTop.assetId}}"
+        position="{{slotTop.pos}}"
+        scale="{{slotTop.scale}}"
+      />
+      <xr-gltf
+        wx:if="{{slotOuter && slotOuter.url}}"
+        node-id="wear-outer"
+        model="{{slotOuter.assetId}}"
+        position="{{slotOuter.pos}}"
+        scale="{{slotOuter.scale}}"
+      />
+      <xr-gltf
+        wx:if="{{slotBottom && slotBottom.url}}"
+        node-id="wear-bottom"
+        model="{{slotBottom.assetId}}"
+        position="{{slotBottom.pos}}"
+        scale="{{slotBottom.scale}}"
+      />
+      <xr-gltf
+        wx:if="{{slotDress && slotDress.url}}"
+        node-id="wear-dress"
+        model="{{slotDress.assetId}}"
+        position="{{slotDress.pos}}"
+        scale="{{slotDress.scale}}"
+      />
+      <xr-gltf
+        wx:if="{{slotShoes && slotShoes.url}}"
+        node-id="wear-shoes"
+        model="{{slotShoes.assetId}}"
+        position="{{slotShoes.pos}}"
+        scale="{{slotShoes.scale}}"
+      />
+      <xr-gltf
+        wx:if="{{slotBag && slotBag.url}}"
+        node-id="wear-bag"
+        model="{{slotBag.assetId}}"
+        position="{{slotBag.pos}}"
+        scale="{{slotBag.scale}}"
+      />
+      <xr-gltf
+        wx:if="{{slotAccessory && slotAccessory.url}}"
+        node-id="wear-accessory"
+        model="{{slotAccessory.assetId}}"
+        position="{{slotAccessory.pos}}"
+        scale="{{slotAccessory.scale}}"
+      />
+    </xr-node>
+  </xr-node>
+
+  <!-- 全身 360° 轨道旋转 + 双指缩放镜头 -->
+  <xr-camera
+    id="camera"
+    node-id="camera"
+    position="0 0.02 2.18"
+    target="mannequin-root"
+    clear-color="{{clearColor}}"
+    background="default"
+    near="0.1"
+    far="50"
+    camera-orbit-control=""
+  />
+</xr-scene>

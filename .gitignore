@@ -1,0 +1,43 @@
+# ================= 环境变量与个人密钥 =================
+.env
+.env.local
+.env.*.local
+
+# ================= 仅本地/私有保留，不上传到开源仓库 =================
+# Web 管理员控制台（仅开源使用端）
+backend/static/admin/
+
+# 个人运行时数据与上传图片（首次启动由 demo_seeder 自动生成示例衣柜）
+backend/data/
+
+# 小程序个人线上配置与微信开发者工具私有配置
+miniprogram/utils/config.js
+miniprogram/project.private.config.json
+
+# 个人体验码、内网穿透私人脚本、含个人信息的展示图
+preview-qrcode.png
+start_tunnel.bat
+start_gpu_worker.bat
+docs/SUHM_产品全景分享图_竖版.png
+
+# ================= GPU 节点大模型与第三方代码 =================
+gpu_worker/.venv/
+gpu_worker/.cache/
+gpu_worker/.tmp/
+gpu_worker/CatVTON/
+gpu_worker/TripoSR/
+gpu_worker/try-off-anyone/
+gpu_worker/tryoffdiff/
+
+# ================= Python / Node / 系统常规忽略 =================
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+node_modules/
+cloudfunctions/*/node_modules/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,514 @@
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 18rpx;
+}
+.sec-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+.sec-badge {
+  background: var(--soft-bg);
+  color: var(--text-sub);
+  font-size: 20rpx;
+  font-weight: 700;
+  padding: 2rpx 14rpx;
+  border-radius: 999rpx;
+}
+.sec-tip {
+  margin-left: auto;
+  font-size: 21rpx;
+  color: var(--text-muted);
+}
+.sec-toggle-btn {
+  margin-left: auto;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--text-sub);
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: var(--soft-bg);
+}
+
+.empty-tip {
+  font-size: 24rpx;
+  color: var(--text-muted);
+  padding: 12rpx 0 20rpx;
+}
+.log-card {
+  padding: 22rpx 24rpx;
+  margin-bottom: 14rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16rpx;
+}
+.log-left { flex: 1; min-width: 0; }
+.log-date {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+.log-sub {
+  display: block;
+  font-size: 22rpx;
+  color: var(--text-sub);
+  margin-top: 6rpx;
+}
+.ootd-tag {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  font-size: 19rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+.outfit-card {
+  padding: 20rpx;
+  margin-bottom: 24rpx;
+}
+
+/* AI 生成大片 Lookbook 封面卡片（同图柔光自适配融边，零割裂感） */
+.lookbook-stage {
+  height: 660rpx;
+  border-radius: 22rpx;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+  background: #d8d5d0;
+  border: 1rpx solid var(--border);
+}
+.adapt-blur-bg {
+  position: absolute;
+  inset: -24rpx;
+  width: calc(100% + 48rpx);
+  height: calc(100% + 48rpx);
+  filter: blur(26px) saturate(1.12);
+  transform: scale(1.12);
+  opacity: 0.94;
+  z-index: 1;
+  pointer-events: none;
+}
+.lookbook-cover {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.occ-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 18rpx;
+}
+.occ-track {
+  display: inline-flex;
+  gap: 10rpx;
+  padding: 2rpx 2rpx 4rpx;
+}
+.occ-pill {
+  padding: 9rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--border);
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--text-sub);
+  flex-shrink: 0;
+}
+.occ-pill.active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  border-color: transparent;
+}
+.ai-cover-badge {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  background: rgba(24, 24, 28, 0.78);
+  color: #f6e7c5;
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  z-index: 20;
+}
+.stage-bottom-bar {
+  position: absolute;
+  left: 16rpx;
+  right: 16rpx;
+  bottom: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+  pointer-events: none;
+}
+.stage-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.stage-thumb {
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 14rpx;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1rpx solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.12);
+  padding: 4rpx;
+  box-sizing: border-box;
+}
+.stage-open-hint, .canvas-open-hint {
+  background: rgba(20, 22, 28, 0.62);
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: 600;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+}
+.canvas-open-hint {
+  position: absolute;
+  right: 16rpx;
+  bottom: 16rpx;
+  z-index: 20;
+}
+
+.mini-canvas {
+  height: 360rpx;
+  border-radius: 22rpx;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+  border: 1rpx solid var(--border);
+}
+.occasion-pill {
+  position: absolute;
+  top: 16rpx;
+  left: 16rpx;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 20rpx;
+  font-weight: 600;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  z-index: 20;
+}
+.bg-studio-warm { background: radial-gradient(circle at 50% 35%, #f8f5ef 0%, #e9e0d1 100%); }
+.bg-studio-cool { background: radial-gradient(circle at 50% 35%, #f1f4f8 0%, #dce3ee 100%); }
+.bg-studio-grid { background: radial-gradient(circle at 50% 35%, #f1f4ee 0%, #dfe6dc 100%); }
+.bg-studio-dark { background: radial-gradient(circle at 50% 35%, #2b3243 0%, #141821 100%); }
+.mini-piece {
+  position: absolute;
+  width: 150rpx;
+  height: 150rpx;
+  filter: drop-shadow(0 6rpx 12rpx rgba(0, 0, 0, 0.14));
+}
+
+.outfit-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12rpx;
+}
+.o-meta {
+  flex: 1;
+  min-width: 0;
+}
+.o-name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-sub {
+  display: block;
+  font-size: 22rpx;
+  color: var(--text-sub);
+  margin-top: 4rpx;
+}
+.o-actions {
+  display: flex;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+.act-soft, .act-warm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 16rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+.act-soft {
+  background: var(--soft-bg);
+  color: var(--text);
+}
+.act-warm {
+  background: var(--btn-accent-bg);
+  color: var(--btn-accent-text);
+}
+
+/* ==================== 沉浸式全屏左右滑动穿搭画廊 (方案A) ==================== */
+.gal-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 500;
+  background: #101216;
+  display: flex;
+  flex-direction: column;
+  animation: galFadeIn 0.22s ease-out;
+}
+@keyframes galFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.gal-topbar {
+  padding: calc(env(safe-area-inset-top) + 22rpx) 28rpx 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.gal-badges {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.gal-counter {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 23rpx;
+  font-weight: 700;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+}
+.gal-occ {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 21rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+}
+.gal-ai-tag {
+  background: rgba(246, 231, 197, 0.18);
+  color: #f6e7c5;
+  font-size: 20rpx;
+  font-weight: 700;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+}
+.gal-close {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gal-stage-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gal-swiper {
+  width: 100%;
+  height: 100%;
+}
+.gal-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12rpx 28rpx;
+  box-sizing: border-box;
+}
+.gal-photo-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 28rpx;
+  position: relative;
+  overflow: hidden;
+  background: #1b1d22;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 24rpx 60rpx rgba(0, 0, 0, 0.45);
+}
+.gal-photo {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gal-collage-frame {
+  width: 100%;
+  height: 82%;
+  border-radius: 28rpx;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 24rpx 60rpx rgba(0, 0, 0, 0.45);
+}
+.gal-collage-piece {
+  position: absolute;
+  width: 210rpx;
+  height: 210rpx;
+  filter: drop-shadow(0 8rpx 16rpx rgba(0, 0, 0, 0.18));
+}
+.gal-collage-note {
+  position: absolute;
+  left: 20rpx;
+  right: 20rpx;
+  bottom: 20rpx;
+  text-align: center;
+  background: rgba(20, 22, 28, 0.68);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 21rpx;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  z-index: 30;
+}
+
+.gal-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 64rpx;
+  height: 96rpx;
+  border-radius: 20rpx;
+  background: rgba(16, 18, 22, 0.52);
+  color: #ffffff;
+  font-size: 46rpx;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+.gal-nav-prev { left: 14rpx; }
+.gal-nav-next { right: 14rpx; }
+
+.gal-sheet {
+  flex-shrink: 0;
+  background: rgba(26, 28, 34, 0.94);
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 24rpx 28rpx calc(env(safe-area-inset-bottom) + 26rpx);
+}
+.gal-sheet-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 18rpx;
+}
+.gal-title-box {
+  flex: 1;
+  min-width: 0;
+}
+.gal-name {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gal-sub {
+  display: block;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 6rpx;
+}
+.gal-swipe-tip {
+  font-size: 20rpx;
+  color: rgba(246, 231, 197, 0.85);
+  white-space: nowrap;
+}
+
+.gal-pieces-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 20rpx;
+}
+.gal-pieces-row {
+  display: inline-flex;
+  gap: 12rpx;
+}
+.gal-piece-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1rpx solid rgba(255, 255, 255, 0.12);
+  border-radius: 16rpx;
+  padding: 8rpx 16rpx 8rpx 10rpx;
+}
+.gal-piece-img {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 10rpx;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 3rpx;
+  box-sizing: border-box;
+}
+.gal-piece-name {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 180rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gal-actions {
+  display: flex;
+  gap: 12rpx;
+}
+.gal-btn {
+  flex: 1;
+  height: 76rpx;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+.gal-btn-primary {
+  flex: 1.35;
+  background: linear-gradient(135deg, #f3d79b 0%, #d8ae64 100%);
+  color: #1b1812;
+}
+.gal-btn-ghost {
+  background: rgba(255, 255, 255, 0.13);
+  color: #ffffff;
+}
+.gal-btn-danger {
+  flex: 0.78;
+  background: rgba(214, 69, 69, 0.22);
+  color: #ff8c8c;
+}

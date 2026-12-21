@@ -1,0 +1,13 @@
+services:
+  wardrobe-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-wardrobe-3d
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./backend/data:/app/backend/data

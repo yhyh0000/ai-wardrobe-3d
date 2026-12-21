@@ -1,0 +1,811 @@
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+  gap: 12rpx;
+}
+.mode-seg {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1rpx solid var(--border);
+  border-radius: 999rpx;
+  padding: 5rpx;
+  gap: 4rpx;
+}
+.mode-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 9rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+.mode-opt.active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+}
+
+/* ==================== 多姿势无脸娃娃 + 纯手势拖动穿衣舞台 ==================== */
+.tryon-stage {
+  width: 100%;
+  height: 640rpx;
+  border-radius: 26rpx;
+  border: 1rpx solid var(--border);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 12rpx;
+  background: linear-gradient(90deg, #e6e6e8 0%, #e5e5e7 100%);
+  box-shadow: var(--card-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* 各姿势精准无缝边缘配色，消除左右色差接缝 */
+.tryon-stage.bg-male.pose-apose { background: linear-gradient(90deg, #e6e6e8 0%, #e5e5e7 100%); }
+.tryon-stage.bg-female.pose-apose { background: linear-gradient(90deg, #e6e6e6 0%, #e3e3e3 100%); }
+.tryon-stage.bg-male.pose-casual { background: linear-gradient(90deg, #d8d8d7 0%, #cececc 100%); }
+.tryon-stage.bg-female.pose-casual { background: linear-gradient(90deg, #d6d6d4 0%, #cbcac8 100%); }
+.tryon-stage.bg-male.pose-side { background: linear-gradient(90deg, #d2d1cd 0%, #dbdbd6 100%); }
+.tryon-stage.bg-female.pose-side { background: linear-gradient(90deg, #d9d9d8 0%, #d2d2d1 100%); }
+.tryon-stage.bg-male.pose-walk { background: linear-gradient(90deg, #dcdcdc 0%, #d3d2d1 100%); }
+.tryon-stage.bg-female.pose-walk { background: linear-gradient(90deg, #d0d0cc 0%, #dedddb 100%); }
+.tryon-stage.bg-female.pose-crossleg { background: linear-gradient(90deg, #dbdad6 0%, #d9d8d4 100%); }
+.tryon-stage.bg-female.pose-peace { background: linear-gradient(90deg, #d4d4cf 0%, #cac9c4 100%); }
+.tryon-stage.bg-female.pose-cheek { background: linear-gradient(90deg, #c6c5c0 0%, #d1d1cc 100%); }
+.tryon-stage.bg-female.pose-glance { background: linear-gradient(90deg, #c2c2bd 0%, #d2d2cd 100%); }
+.tryon-stage.bg-female.pose-sit { background: linear-gradient(90deg, #c3c0b9 0%, #ceccc7 100%); }
+.tryon-stage.bg-female.pose-arms { background: linear-gradient(90deg, #cecdc9 0%, #c2c1bc 100%); }
+.tryon-stage.bg-male.pose-arms { background: linear-gradient(90deg, #d0cfcb 0%, #c3c2bc 100%); }
+.tryon-stage.bg-female.pose-mirror { background: linear-gradient(90deg, #d4d3cf 0%, #c9c8c4 100%); }
+.tryon-stage.bg-female.pose-leg1 { background: linear-gradient(90deg, #c7c6c1 0%, #d6d5d1 100%); }
+.tryon-stage.bg-female.pose-crouch { background: linear-gradient(90deg, #c8c5bf 0%, #d2cfca 100%); }
+.tryon-stage.bg-female.pose-kick { background: linear-gradient(90deg, #d1d1cd 0%, #c5c4c0 100%); }
+.tryon-stage.bg-female.pose-lean { background: linear-gradient(90deg, #d5d3cd 0%, #dad8d4 100%); }
+.tryon-stage.bg-female.pose-stride { background: linear-gradient(90deg, #c7c6c2 0%, #d4d4cf 100%); }
+.tryon-stage.is-fused.bg-male.pose-apose { background: linear-gradient(90deg, #dedfdf 0%, #d0d0cf 100%); }
+.tryon-stage.is-fused.bg-female.pose-apose { background: linear-gradient(90deg, #d3d2d0 0%, #c6c5c2 100%); }
+.tryon-stage.bg-custom { background: #eceef1; }
+
+.doll-canvas {
+  width: 480rpx;
+  height: 640rpx;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+.doll-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.z-base { z-index: 1; }
+.z-fused { z-index: 10; }
+
+/* 纯手势自由拖动衣物盒子（不铺满整屏，绝不劫持真机点击与滑动） */
+.doll-garment-box {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 18rpx;
+}
+.doll-garment-box.is-active {
+  border: 2rpx dashed rgba(24, 27, 32, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+}
+.doll-garment-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 8rpx 12rpx rgba(18, 22, 32, 0.14));
+}
+
+/* 独立外置横向姿势切换条（舞台正下方，真机 100% 灵敏） */
+.pose-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+.pose-bar-lbl {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--text-sub);
+  flex-shrink: 0;
+}
+.pose-bar-scroll {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.pose-bar-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 2rpx 2rpx 4rpx;
+}
+.pose-chip {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--border);
+  font-size: 21rpx;
+  font-weight: 600;
+  color: var(--text-sub);
+  flex-shrink: 0;
+}
+.pose-chip.active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  border-color: transparent;
+}
+
+/* 底部悬浮贴合微调面板 */
+.doll-tune-bar {
+  position: absolute;
+  left: 16rpx;
+  right: 16rpx;
+  bottom: 14rpx;
+  z-index: 48;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1rpx solid rgba(15, 23, 42, 0.08);
+  border-radius: 20rpx;
+  padding: 14rpx 18rpx 10rpx;
+  box-shadow: 0 10rpx 26rpx rgba(15, 23, 42, 0.14);
+}
+.tune-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6rpx;
+}
+.tune-title {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #181b20;
+  max-width: 380rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tune-head-acts {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.tune-link {
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #4b5563;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(24, 27, 32, 0.06);
+}
+.tune-link.done {
+  color: #ffffff;
+  background: #181b20;
+  font-weight: 700;
+}
+.tune-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.tune-lbl {
+  font-size: 20rpx;
+  color: #5b6270;
+  width: 52rpx;
+}
+.tune-slider {
+  flex: 1;
+  margin: 2rpx 0;
+}
+.tune-val {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #181b20;
+  width: 64rpx;
+  text-align: right;
+}
+
+/* 右侧悬浮 Lookbook 鞋包配饰搭配小卡（高级杂志感，零悬浮违和） */
+.lookbook-side-dock {
+  position: absolute;
+  right: 16rpx;
+  bottom: 18rpx;
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+.lb-mini-card {
+  width: 112rpx;
+  height: 118rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+  border: 1rpx solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8rpx 20rpx rgba(15, 23, 42, 0.12);
+  padding: 8rpx 8rpx 6rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.lb-mini-img {
+  width: 84rpx;
+  height: 76rpx;
+  display: block;
+}
+.lb-mini-tag {
+  font-size: 17rpx;
+  font-weight: 700;
+  color: #4b5260;
+  line-height: 1;
+}
+
+.picker-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+.cat-filter-scroll.inline {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.t-act-pill.accent {
+  background: #181b20;
+  color: #ffffff;
+}
+.instant-tag {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  z-index: 4;
+  padding: 2rpx 9rpx;
+  border-radius: 999rpx;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 16rpx;
+  font-weight: 700;
+}
+.tryon-float-tl {
+  position: absolute;
+  top: 16rpx;
+  left: 16rpx;
+  z-index: 44;
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+  border: 1rpx solid rgba(15, 23, 42, 0.08);
+  border-radius: 999rpx;
+  padding: 4rpx;
+  gap: 4rpx;
+}
+.m-pill {
+  padding: 9rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #5b6270;
+}
+.m-pill.active {
+  background: #181b20;
+  color: #ffffff;
+}
+.tryon-float-tr {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  z-index: 44;
+  display: inline-flex;
+  gap: 8rpx;
+}
+.t-act-pill {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: rgba(24, 27, 32, 0.72);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 21rpx;
+  font-weight: 600;
+}
+.tryon-float-bl {
+  position: absolute;
+  left: 16rpx;
+  bottom: 16rpx;
+  z-index: 12;
+  pointer-events: none;
+}
+.tryon-badge {
+  display: inline-block;
+  padding: 7rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(24, 27, 32, 0.68);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+.tryon-prog-track {
+  width: 64%;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: var(--border);
+  overflow: hidden;
+  margin-top: 6rpx;
+}
+.tryon-prog-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: var(--accent);
+  transition: width 0.45s ease;
+}
+.tryon-prog-sub {
+  font-size: 20rpx;
+  color: var(--text-muted);
+}
+.tryon-go-btn {
+  margin-bottom: 20rpx;
+}
+.tryon-go-btn.is-busy {
+  opacity: 0.78;
+}
+
+/* 已穿单品槽位条 */
+.worn-bar-wrap {
+  margin-bottom: 14rpx;
+}
+.worn-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 12rpx;
+}
+.worn-track {
+  display: inline-flex;
+  gap: 10rpx;
+  padding: 2rpx 2rpx 6rpx;
+}
+.worn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--border);
+  flex-shrink: 0;
+}
+.worn-chip.active {
+  background: var(--pill-active-bg);
+  border-color: transparent;
+}
+.worn-slot-lbl {
+  font-size: 18rpx;
+  font-weight: 700;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: var(--soft-bg);
+  color: var(--text-sub);
+}
+.worn-chip.active .worn-slot-lbl {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--pill-active-text);
+}
+.worn-item-name {
+  font-size: 21rpx;
+  font-weight: 600;
+  color: var(--text);
+  max-width: 150rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.worn-chip.active .worn-item-name,
+.worn-chip.active .worn-x {
+  color: var(--pill-active-text);
+}
+.worn-x {
+  font-size: 26rpx;
+  line-height: 1;
+  color: var(--text-muted);
+  padding: 0 4rpx;
+}
+
+/* 平面模式底色条 & 品类筛选胶囊 */
+.flat-swatches-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+}
+.sw-lbl {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+.cat-filter-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 10rpx;
+}
+.cat-filter-track {
+  display: inline-flex;
+  gap: 10rpx;
+  padding: 2rpx 2rpx 6rpx;
+}
+.cat-chip {
+  padding: 7rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--border);
+  font-size: 21rpx;
+  font-weight: 600;
+  color: var(--text-sub);
+  flex-shrink: 0;
+}
+.cat-chip.active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  border-color: transparent;
+}
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+.swatch {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  border: 2rpx solid var(--border-strong);
+  box-sizing: border-box;
+}
+.swatch.active {
+  border: 4rpx solid var(--accent);
+  transform: scale(1.1);
+}
+.sw-warm { background: linear-gradient(135deg, #ffffff, #eadfce); }
+.sw-cool { background: linear-gradient(135deg, #f1f4f9, #d5dfec); }
+.sw-grid { background: repeating-linear-gradient(45deg, #f6f7f4, #f6f7f4 6rpx, #dfe6dc 6rpx, #dfe6dc 10rpx); }
+.sw-dark { background: linear-gradient(135deg, #32394a, #141821); }
+
+.tool-actions {
+  display: flex;
+  gap: 12rpx;
+}
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--soft-bg);
+  color: var(--text);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+.mini-btn.warm {
+  background: var(--btn-accent-bg);
+  color: var(--btn-accent-text);
+}
+.mini-btn.danger {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.studio-canvas {
+  width: 100%;
+  border-radius: 28rpx;
+  border: 1rpx solid var(--border);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 22rpx;
+  box-shadow: var(--card-shadow);
+}
+.bg-studio-warm { background: radial-gradient(circle at 50% 35%, #f8f5ef 0%, #e9e0d1 100%); }
+.bg-studio-cool { background: radial-gradient(circle at 50% 35%, #f1f4f8 0%, #dce3ee 100%); }
+.bg-studio-grid { background: radial-gradient(circle at 50% 35%, #f1f4ee 0%, #dfe6dc 100%); }
+.bg-studio-dark { background: radial-gradient(circle at 50% 35%, #2b3243 0%, #141821 100%); }
+
+.canvas-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 40rpx;
+  text-align: center;
+}
+.empty-ring {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1rpx solid rgba(128, 128, 128, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16rpx;
+}
+.empty-title {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #262b36;
+}
+.empty-tip {
+  font-size: 22rpx;
+  color: #6b7485;
+  margin-top: 8rpx;
+}
+.empty-title.on-dark {
+  color: #f1f4fa;
+}
+.empty-tip.on-dark {
+  color: #9ba5b8;
+}
+
+.drag-item {
+  width: 130px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drag-item.selected {
+  border: 2rpx dashed var(--accent);
+  border-radius: 20rpx;
+  background: var(--accent-soft);
+}
+.drag-img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8rpx 14rpx rgba(0, 0, 0, 0.16));
+}
+
+.ctrl-card {
+  padding: 20rpx 24rpx;
+  margin-bottom: 20rpx;
+}
+.ctrl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+.ctrl-title {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+.ctrl-btns {
+  display: flex;
+  gap: 12rpx;
+}
+.slider-line {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.s-lbl { font-size: 23rpx; color: var(--text-sub); width: 64rpx; }
+.s-bar { flex: 1; margin: 4rpx 0; }
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+.section-lbl {
+  font-size: 24rpx;
+  color: var(--text-sub);
+  font-weight: 600;
+}
+.section-cnt {
+  font-size: 21rpx;
+  color: var(--text-muted);
+}
+
+.picker-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 16rpx;
+}
+.picker-track {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 4rpx 14rpx;
+}
+.pick-card {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 146rpx;
+  background: var(--surface);
+  border: 2rpx solid var(--border);
+  border-radius: 22rpx;
+  padding: 10rpx 10rpx 12rpx;
+  margin-right: 14rpx;
+  box-sizing: border-box;
+  box-shadow: var(--card-shadow);
+}
+.pick-card.is-worn {
+  border-color: var(--accent);
+}
+.worn-tag {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  z-index: 4;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  font-size: 17rpx;
+  font-weight: 700;
+}
+.pick-stage {
+  width: 124rpx;
+  height: 112rpx;
+  border-radius: 14rpx;
+  background: var(--stage-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx;
+  box-sizing: border-box;
+}
+.pick-img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4rpx 8rpx var(--stage-shadow));
+}
+.pick-name {
+  width: 100%;
+  text-align: center;
+  font-size: 20rpx;
+  color: var(--text);
+  margin-top: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.save-row {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 20rpx;
+}
+.save-ipt {
+  flex: 2;
+  background: var(--surface);
+  border: 1rpx solid var(--border);
+  border-radius: 20rpx;
+  padding: 18rpx 22rpx;
+  font-size: 26rpx;
+  color: var(--text);
+}
+.save-picker {
+  background: var(--surface);
+  border: 1rpx solid var(--border);
+  border-radius: 20rpx;
+  padding: 18rpx 22rpx;
+  font-size: 24rpx;
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.studio-mix-mask {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-glass);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  z-index: 80;
+}
+.mix-load-txt {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ==================== 同图柔光自适配融边背景（彻底消除画布四周割裂感） ==================== */
+.stage-adapt-bg {
+  position: absolute;
+  inset: -24rpx;
+  width: calc(100% + 48rpx);
+  height: calc(100% + 48rpx);
+  filter: blur(26px) saturate(1.12);
+  transform: scale(1.12);
+  opacity: 0.92;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.scene-bar-row {
+  margin-top: -6rpx;
+}
+.bg-upload-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.bg-mini-thumb {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 6rpx;
+}
+.bg-clear-x {
+  margin-left: 4rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+/* 已穿单品快捷卸装条 */
+.worn-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+.worn-bar-lbl {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--text-sub);
+  flex-shrink: 0;
+}
+.worn-bar-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 2rpx 0;
+}
+.worn-mini-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 5rpx 14rpx 5rpx 8rpx;
+  border-radius: 999rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--border);
+  flex-shrink: 0;
+}
+.worn-mini-img {
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 8rpx;
+  background: var(--soft-bg);
+}
+.worn-mini-txt {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+.worn-mini-x {
+  font-size: 22rpx;
+  color: var(--text-muted);
+  margin-left: 2rpx;
+}
