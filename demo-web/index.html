@@ -6,19 +6,20 @@
 <title>SUHM · 3D 智能电子衣柜（在线体验版）</title>
 <style>
   :root {
-    --bg: #f3f4f6;
+    --bg: #f5f6f8;
     --card: #ffffff;
     --ink: #111318;
     --sub: #6b7280;
     --muted: #8c93a0;
-    --line: #eceef2;
+    --line: rgba(17, 19, 24, 0.06);
     --gold: #c69c6d;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; height: 100%;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: radial-gradient(circle at 20% 10%, #f6f3ed 0%, #eaedf2 65%, #e1e5ec 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: radial-gradient(circle at 18% 12%, #f8f5ef 0%, #eceff4 60%, #e2e6ee 100%);
     color: var(--ink);
   }
   .stage-wrap {
@@ -26,18 +27,20 @@
     padding: 14px 12px;
   }
   .top-web-note {
-    font-size: 12px; color: #4b5563; margin-bottom: 10px; text-align: center;
+    font-size: 12px; color: #525866; margin-bottom: 10px; text-align: center;
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
   }
   .top-web-note a {
     color: #111318; font-weight: 600; text-decoration: none;
-    background: rgba(255,255,255,0.94); padding: 5px 12px; border-radius: 999px;
-    border: 1px solid #d1d5db; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    background: rgba(255,255,255,0.92); padding: 5px 13px; border-radius: 999px;
+    border: 1px solid rgba(17,19,24,0.1); box-shadow: 0 2px 8px rgba(17,19,24,0.04);
+    transition: transform 0.15s ease;
   }
+  .top-web-note a:hover { transform: translateY(-1px); }
   .phone-shell {
     width: 390px; max-width: 100%; height: 828px; max-height: calc(100vh - 64px);
-    background: var(--bg); border-radius: 42px; overflow: hidden;
-    box-shadow: 0 28px 72px rgba(17, 19, 24, 0.22), 0 0 0 8px #1a1d24;
+    background: var(--bg); border-radius: 44px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(17, 19, 24, 0.22), 0 0 0 6px #1c1f26, 0 0 0 7.5px rgba(255,255,255,0.45);
     position: relative; display: flex; flex-direction: column;
   }
   @media (max-width: 480px) {
@@ -81,7 +84,8 @@
 
   /* 底部 TabBar */
   .wx-tabbar {
-    height: 60px; background: #fff; border-top: 1px solid #eceef2;
+    height: 60px; background: rgba(255,255,255,0.94); backdrop-filter: blur(18px);
+    border-top: 1px solid var(--line);
     display: flex; align-items: center; justify-content: space-around; flex-shrink: 0;
     padding-bottom: env(safe-area-inset-bottom, 4px); z-index: 25;
   }
@@ -120,44 +124,51 @@
   }
   .closet-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
   .closet-pill {
-    position: absolute; background: rgba(255,255,255,0.92); backdrop-filter: blur(6px);
+    position: absolute; background: rgba(255,255,255,0.88); backdrop-filter: blur(8px);
     padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 600; color: #374151;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.07); white-space: nowrap;
+    border: 1px solid rgba(255,255,255,0.7);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); white-space: nowrap;
   }
   .closet-add-chip {
-    position: absolute; background: rgba(255,255,255,0.92); padding: 4px 10px; border-radius: 999px;
-    font-size: 11px; font-weight: 600; color: #374151; box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: pointer;
+    position: absolute; background: rgba(255,255,255,0.72); backdrop-filter: blur(6px);
+    border: 1px dashed rgba(255,255,255,0.92); padding: 4px 10px; border-radius: 10px;
+    font-size: 10px; font-weight: 600; color: #4b5563; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
   }
+  .closet-add-chip:hover { background: rgba(255,255,255,0.92); transform: scale(1.03); }
   /* 小程序同款右侧虚线半透明“+ 挂新衣”卡 */
   .closet-hang-slot {
     position: absolute; right: 3.5%; top: 31%; width: 16%; height: 19%;
-    background: rgba(255,255,255,0.62); border: 1.5px dashed rgba(255,255,255,0.9);
+    background: rgba(255,255,255,0.56); border: 1.5px dashed rgba(255,255,255,0.92);
     border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 600; color: #4b5563; cursor: pointer; text-align: center; line-height: 1.3;
-    backdrop-filter: blur(4px);
+    font-size: 10px; font-weight: 600; color: #4b5563; cursor: pointer; text-align: center; line-height: 1.3;
+    backdrop-filter: blur(6px); transition: background 0.15s ease;
   }
+  .closet-hang-slot:hover { background: rgba(255,255,255,0.82); }
   .c-item {
     position: absolute; cursor: pointer; transition: transform 0.18s ease;
     display: flex; flex-direction: column; align-items: center;
   }
   .c-item:hover { transform: scale(1.05); }
   .c-hanger {
-    width: 34%; height: auto; margin-bottom: -10%; z-index: 1; pointer-events: none;
-    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.12));
+    width: 36%; height: auto; margin-bottom: -11%; z-index: 1; pointer-events: none;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.1));
   }
   .c-fav-dot {
-    position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
-    width: 7px; height: 7px; border-radius: 50%; background: #f59e0b;
-    box-shadow: 0 0 0 2px rgba(255,255,255,0.9); z-index: 3;
+    position: absolute; top: -3px; left: 50%; transform: translateX(-50%);
+    width: 6px; height: 6px; border-radius: 50%; background: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.95); z-index: 3;
   }
   .c-garment {
     width: 100%; flex: 1; min-height: 0; object-fit: contain; z-index: 2;
-    filter: drop-shadow(0 5px 8px rgba(0,0,0,0.18));
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.16));
   }
   .c-label {
-    margin-top: 2px; background: rgba(255,255,255,0.94); padding: 2px 7px; border-radius: 999px;
-    font-size: 9px; font-weight: 600; color: #1f2937; white-space: nowrap; max-width: 92px;
-    overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    margin-top: 2px; background: rgba(255,255,255,0.92); backdrop-filter: blur(6px);
+    padding: 1.5px 6px; border-radius: 999px;
+    font-size: 8.5px; font-weight: 600; color: #1f2937; white-space: nowrap; max-width: 82px;
+    overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+    letter-spacing: 0.1px;
   }
   .c-sticker { position: absolute; pointer-events: none; }
 
@@ -230,19 +241,22 @@
   .pills-row::-webkit-scrollbar { display: none; }
   .pill {
     padding: 5px 12px; border-radius: 999px; background: #fff; color: #4b5563; font-size: 12px;
-    white-space: nowrap; cursor: pointer; border: none; font-weight: 500;
+    white-space: nowrap; cursor: pointer; border: 1px solid var(--line); font-weight: 500;
+    transition: all 0.15s ease;
   }
-  .pill.active { background: #111318; color: #fff; font-weight: 600; }
+  .pill.active { background: #111318; color: #fff; font-weight: 600; border-color: #111318; }
   .shelf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .g-card {
     background: #fff; border-radius: 16px; overflow: hidden; cursor: pointer;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    border: 1px solid var(--line);
+    box-shadow: 0 3px 12px rgba(17,19,24,0.04); transition: transform 0.15s ease;
   }
+  .g-card:active { transform: scale(0.98); }
   .g-thumb {
-    aspect-ratio: 1/1; background: #f8f9fa; position: relative; display: flex; align-items: center; justify-content: center;
-    padding: 12px;
+    aspect-ratio: 1/1; background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f5f3ee 100%);
+    position: relative; display: flex; align-items: center; justify-content: center; padding: 14px;
   }
-  .g-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .g-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(17,19,24,0.12)); }
   .g-badge {
     position: absolute; top: 8px; right: 8px; background: rgba(17,19,24,0.82); color: #fff;
     font-size: 9px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
@@ -368,7 +382,10 @@
   .canvas-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.18)); }
 
   /* 卡片与我的 */
-  .card-white { background: #fff; border-radius: 16px; padding: 12px 14px; margin: 0 14px 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+  .card-white {
+    background: #fff; border-radius: 16px; padding: 12px 14px; margin: 0 14px 10px;
+    border: 1px solid var(--line); box-shadow: 0 3px 12px rgba(17,19,24,0.035);
+  }
   .profile-dark {
     margin: 4px 14px 14px; border-radius: 18px; padding: 16px;
     background: linear-gradient(135deg, #252833, #13151b); color: #fff;
@@ -557,19 +574,19 @@
           </div>
         </div>
 
-        <div id="studioSceneControls" style="padding:0 14px 6px;">
+        <div id="studioSceneControls" class="card-white" style="padding:8px 10px;margin:0 14px 8px;">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px;color:#6b7280;">
-            <span style="flex-shrink:0;">姿势</span>
-            <div id="posePills" class="pills-row" style="padding-bottom:0;"></div>
+            <span style="flex-shrink:0;font-weight:600;color:#374151;">姿势</span>
+            <div id="posePills" class="pills-row" style="padding-bottom:0;flex:1;"></div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px;color:#6b7280;">
-            <span style="flex-shrink:0;">背景</span>
-            <div class="pills-row" style="padding-bottom:0;">
-              <span class="pill active" onclick="setScene('', this)">默认影棚</span>
-              <span class="pill" onclick="setScene('scene-cafe', this)">街角咖啡</span>
-              <span class="pill" onclick="setScene('scene-beach', this)">日落海边</span>
-              <span class="pill" onclick="setScene('scene-living', this)">奶油客厅</span>
-              <span class="pill" onclick="setScene('scene-night', this)">霓虹夜街</span>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#6b7280;">
+            <span style="flex-shrink:0;font-weight:600;color:#374151;">背景</span>
+            <div class="pills-row" style="padding-bottom:0;flex:1;">
+              <span class="pill active" style="padding:3px 10px;font-size:11px;" onclick="setScene('', this)">默认影棚</span>
+              <span class="pill" style="padding:3px 10px;font-size:11px;" onclick="setScene('scene-cafe', this)">街角咖啡</span>
+              <span class="pill" style="padding:3px 10px;font-size:11px;" onclick="setScene('scene-beach', this)">日落海边</span>
+              <span class="pill" style="padding:3px 10px;font-size:11px;" onclick="setScene('scene-living', this)">奶油客厅</span>
+              <span class="pill" style="padding:3px 10px;font-size:11px;" onclick="setScene('scene-night', this)">霓虹夜街</span>
             </div>
           </div>
         </div>
@@ -579,25 +596,29 @@
           <span id="studioCountTag" style="font-size:11px;color:#9ca3af;margin-left:6px;flex-shrink:0;">6件</span>
         </div>
 
-        <div id="studioPicker" class="pills-row" style="padding:0 14px 10px;"></div>
-        <div style="padding:0 14px;">
+        <div id="studioPicker" class="pills-row" style="padding:0 14px 8px;"></div>
+        <div class="card-white" style="padding:10px 12px;margin:0 14px 10px;">
           <div style="display:flex;gap:8px;margin-bottom:8px;">
-            <input id="outfitTitleInput" class="search-ipt" style="border-radius:12px;" placeholder="命名这套穿搭" />
-            <span id="outfitOccasionBtn" onclick="cycleOutfitOccasion()" style="background:#fff;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;">日常通勤 ▾</span>
+            <input id="outfitTitleInput" class="search-ipt" style="border-radius:10px;background:#f5f6f8;padding:8px 12px;box-shadow:none;" placeholder="命名这套穿搭" />
+            <span id="outfitOccasionBtn" onclick="cycleOutfitOccasion()" style="background:#f5f6f8;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;">日常通勤 ▾</span>
           </div>
-          <button class="btn-dark" style="width:100%;padding:11px;border-radius:14px;" onclick="saveCurrentOutfit()">保存穿搭</button>
+          <button class="btn-dark" style="width:100%;padding:10px;border-radius:12px;" onclick="saveCurrentOutfit()">保存穿搭</button>
         </div>
       </div>
 
       <!-- 4. 穿搭集 Tab（1:1 对齐 shot_outfits.png） -->
       <div id="pane-outfits" class="tab-pane" style="padding: 4px 14px;">
         <div style="font-weight:700;font-size:14px;margin-bottom:8px;">最近穿搭</div>
-        <div class="card-white" style="margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;">
+        <div class="card-white" style="margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#ffffff 0%,#faf8f4 100%);">
           <div>
-            <div style="font-weight:700;font-size:14px;">2026-12-21 · 秋日松弛风衣通勤</div>
-            <div style="font-size:11px;color:#9ca3af;margin-top:3px;">松弛感拉满 多云 20°C 试穿风衣叠穿</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+              <span style="background:#f3efe6;color:#8c6d46;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:600;">2026-12-21</span>
+              <span style="font-size:11px;color:#9ca3af;">多云 20°C</span>
+            </div>
+            <div style="font-weight:700;font-size:14px;">秋日松弛风衣通勤</div>
+            <div style="font-size:11px;color:#6b7280;margin-top:3px;">松弛感拉满 · 试穿风衣叠穿</div>
           </div>
-          <span style="background:#111318;color:#fff;font-size:10px;padding:3px 9px;border-radius:999px;font-weight:700;">OOTD</span>
+          <span style="background:#111318;color:#fff;font-size:10px;padding:4px 10px;border-radius:999px;font-weight:700;letter-spacing:0.5px;">OOTD</span>
         </div>
         <div style="font-weight:700;font-size:14px;margin-bottom:8px;">我的穿搭 <span id="outfitsCount" style="color:#9ca3af;font-weight:500;">2</span></div>
         <div id="outfitFilterPills" class="pills-row">
@@ -946,26 +967,28 @@ function openDetail(id) {
   document.getElementById('navBackBtn').style.display = 'flex';
   document.getElementById('navTitle').textContent = '单品详情';
   document.getElementById('detailFlatImg').src = g.cutout_url;
-  const tagsHtml = (g.tags_list || []).map(t => `<span class="pill" style="background:#f3f4f6;"># ${t}</span>`).join('');
+  const catNames = { top:'上衣', outer:'外套', bottom:'下装', dress:'连衣裙', shoes:'鞋子', bag:'包包', accessory:'配饰' };
+  const tagsHtml = (g.tags_list || []).map(t => `<span class="pill" style="background:#f5f6f8;border:none;font-size:11px;padding:4px 10px;"># ${t}</span>`).join('');
   document.getElementById('detailSpecCard').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
       <div>
-        <div style="font-size:17px;font-weight:700;">${g.name}</div>
-        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">${g.brand || ''}</div>
+        <div style="font-size:17px;font-weight:700;letter-spacing:-0.2px;">${g.name}</div>
+        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">${g.brand || '私人精选'}</div>
       </div>
       <div style="display:flex;gap:6px;">
-        <span class="pill" style="background:#f3f4f6;font-size:11px;" onclick="showToast('纯静态演示版：部署开源后端后支持编辑名称与标签')">编辑</span>
-        <span class="pill" style="background:${g.is_favorite ? '#fef3c7' : '#f3f4f6'};color:${g.is_favorite ? '#b45309' : '#4b5563'};font-size:11px;" onclick="toggleDetailFav()">⭐ ${g.is_favorite ? '已收藏' : '收藏'}</span>
+        <span class="pill" style="background:#f5f6f8;border:none;font-size:11px;" onclick="showToast('纯静态演示版：部署开源后端后支持编辑名称与标签')">编辑</span>
+        <span class="pill" style="background:${g.is_favorite ? '#fef3c7' : '#f5f6f8'};border:none;color:${g.is_favorite ? '#b45309' : '#4b5563'};font-size:11px;" onclick="toggleDetailFav()">⭐ ${g.is_favorite ? '已收藏' : '收藏'}</span>
       </div>
     </div>
-    <div style="height:1px;background:#f3f4f6;margin:10px 0;"></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <span class="pill" style="background:#f3f4f6;">${g.color_name}</span>
-      <span class="pill" style="background:#f3f4f6;">${g.season}</span>
-      <span class="pill" style="background:#f3f4f6;">已穿 ${g.wear_count} 次</span>
+    <div style="height:1px;background:var(--line);margin:12px 0;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:12px;">
+      <div style="display:flex;justify-content:space-between;"><span style="color:#9ca3af;">品类</span><span style="font-weight:600;">${catNames[g.category] || g.category}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:#9ca3af;">色系</span><span style="font-weight:600;">${g.color_name}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:#9ca3af;">季节</span><span style="font-weight:600;">${g.season}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:#9ca3af;">穿着</span><span style="font-weight:600;">${g.wear_count} 次</span></div>
     </div>
-    ${tagsHtml ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${tagsHtml}</div>` : ''}
-    <div style="font-size:11px;color:#9ca3af;margin-top:10px;">备注：${g.notes || '点击上方「3D 视图」可 360° 拖拽旋转真 3D 模型'}</div>
+    ${tagsHtml ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">${tagsHtml}</div>` : ''}
+    <div style="font-size:11px;color:#9ca3af;margin-top:10px;line-height:1.45;">备注：${g.notes || '点击上方「3D 视图」可 360° 拖拽旋转真 3D 模型'}</div>
   `;
   document.querySelectorAll('.light-dot').forEach((d, i) => d.classList.toggle('active', i === 0));
   setDetailMode('flat');
@@ -1198,7 +1221,7 @@ function renderPosePills() {
   document.getElementById('studioModelImg').src = src;
   document.getElementById('studioAdaptBg').src = src;
   document.getElementById('posePills').innerHTML = list.map((p, i) =>
-    `<span class="pill ${i===0?'active':''}" onclick="setPose('${p.file}', this)">${p.label}</span>`
+    `<span class="pill ${i===0?'active':''}" style="padding:3px 10px;font-size:11px;" onclick="setPose('${p.file}', this)">${p.label}</span>`
   ).join('');
 }
 function setPose(file, el) {
@@ -1224,9 +1247,11 @@ function renderStudioPicker() {
   const list = STATE.garments.filter(g => STATE.studioCat === 'all' || g.category === STATE.studioCat);
   document.getElementById('studioCountTag').textContent = `${list.length}件`;
   document.getElementById('studioPicker').innerHTML = list.map(g => `
-    <div onclick="wearInStudio(${g.id})" style="flex-shrink:0;width:68px;background:#fff;border-radius:12px;padding:6px;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.04);">
-      <img src="${g.cutout_url}" style="width:46px;height:46px;object-fit:contain;" alt="" />
-      <div style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.name}</div>
+    <div onclick="wearInStudio(${g.id})" style="flex-shrink:0;width:74px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(17,19,24,0.04);">
+      <div style="width:60px;height:52px;margin:0 auto 4px;border-radius:10px;background:#f7f5f0;display:flex;align-items:center;justify-content:center;padding:4px;">
+        <img src="${g.cutout_url}" style="max-width:100%;max-height:100%;object-fit:contain;" alt="" />
+      </div>
+      <div style="font-size:10px;font-weight:500;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.name}</div>
     </div>
   `).join('');
 }
