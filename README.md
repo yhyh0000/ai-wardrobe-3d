@@ -1,10 +1,22 @@
 # 3D 智能电子衣柜（微信小程序 + Python FastAPI）
 
+<p>
+  <a href="https://yhyh0000.github.io/ai-wardrobe-3d/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-111318?style=flat-square" alt="Live Demo" /></a>
+  <img src="https://img.shields.io/badge/Backend-FastAPI%20%2B%20SQLite-009688?style=flat-square" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Frontend-WeChat%20MiniProgram-07c160?style=flat-square" alt="WeChat Mini Program" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
+</p>
+
 一套开箱即用的轻量级 **3D 智能电子衣柜**：内置 SQLite 零外部数据库依赖，支持 **拍照自动抠图 → 1 秒生成真 3D `.glb` 模型 → 360° 拖拽预览 → 自由穿搭工作台 → AI 虚拟试衣 → OOTD 穿衣日历**。
 
 > 首次注册/登录的第一个用户自动成为衣柜主人，可在小程序「我的 → AI 接口管理」中配置自己的生图/试衣接口；其余配置均可零代码开箱体验。
 >
-> **在线 3D 体验（GitHub Pages 纯静态免部署）**：[https://yhyh0000.github.io/ai-wardrobe-3d/](https://yhyh0000.github.io/ai-wardrobe-3d/)（支持 360° 旋转真 3D `.glb` 模型与自由穿搭台试玩）
+> **在线 3D 体验（GitHub Pages 纯静态免部署）**：[https://yhyh0000.github.io/ai-wardrobe-3d/](https://yhyh0000.github.io/ai-wardrobe-3d/)
+
+| 版本形态 | 适用场景 | 包含能力 |
+| :--- | :--- | :--- |
+| **在线演示版（GitHub Pages）** | 免部署直接体验界面与 3D 效果 | 3D 双开门动画、换肤衣柜、360° `.glb` 模型拖拽、穿搭台/穿搭集体验（内置示例数据） |
+| **完整开源版（本地 / Docker）** | 个人长期使用或二次开发 | 拍照自动去背、AI 熨平、1 秒生成 `.glb` 3D 模型、AI 虚拟试衣、数据持久化 |
 
 ### 效果演示
 
@@ -46,6 +58,7 @@
 │   ├── components/xr-garment/     # xr-frame 原生 3D 查看组件
 │   ├── pages/                     # 衣柜/入库/穿搭台/穿搭集/详情/我的/AI配置
 │   └── cloudfunctions/wardrobeProxy/ # （可选）微信云开发免备案代理云函数
+├── demo-web/                      # GitHub Pages 纯静态 1:1 在线体验版
 └── gpu_worker/                    # （可选）本地 N 卡 GPU 算力节点服务脚本
     └── server.py
 ```
@@ -85,8 +98,8 @@
 在已安装 Docker 的 Linux 服务器上执行：
 
 ```bash
-git clone <你的仓库地址>
-cd <仓库目录>
+git clone https://github.com/yhyh0000/ai-wardrobe-3d.git
+cd ai-wardrobe-3d
 chmod +x deploy.sh && ./deploy.sh
 ```
 
@@ -134,7 +147,18 @@ pip install rembg onnxruntime
 
 ---
 
-## 七、参与贡献与社区维护
+## 七、常见问题（FAQ）
+
+- **Q：真机扫码调试时提示请求失败 / 连不上本地后端？**  
+  请确保手机与电脑在同一局域网，将 `miniprogram/utils/config.js` 中的 `BASE_URL` 改为电脑局域网 IP（如 `http://192.168.x.x:8000`），并在微信开发者工具勾选「不校验合法域名」。
+- **Q：首次启动需要自己导入衣服吗？**  
+  不需要，后端首次初始化会自动写入一套完整示范单品、`.glb` 3D 模型和 OOTD 穿搭，打开即可直接体验。
+- **Q：没有 GPU 显卡能跑吗？**  
+  可以。标准版自带轻量抠图和本地 3D 塑形引擎，纯 CPU 1~2 GB 内存即可流畅运行；AI 试衣接口也可直接填入外部兼容 API Key 使用。
+
+---
+
+## 八、参与贡献与社区维护
 
 本项目会持续积极维护，非常欢迎大家一起把它打磨得更好：
 
@@ -147,6 +171,6 @@ pip install rembg onnxruntime
 
 ---
 
-## 八、开源协议
+## 九、开源协议
 
 本项目基于 [MIT License](LICENSE) 开源。
