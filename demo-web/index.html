@@ -292,8 +292,8 @@
     object-fit: cover; filter: blur(18px) saturate(1.05); opacity: 0.92; pointer-events: none;
   }
   .studio-model-img {
-    position: relative; z-index: 1; height: 100%; width: auto; max-width: 100%;
-    object-fit: contain; display: block;
+    position: relative; z-index: 1; height: 94%; width: auto; max-width: 92%;
+    object-fit: contain; display: block; border-radius: 10px;
   }
   .studio-scene-tint {
     position: absolute; inset: 0; pointer-events: none; transition: background 0.25s ease;
@@ -500,8 +500,8 @@
         </div>
 
         <div id="studioStage" class="studio-stage">
-          <img id="studioAdaptBg" class="studio-adapt-bg" src="./assets/models/pose_crouch_female.jpg" alt="" />
-          <img id="studioModelImg" class="studio-model-img" src="./assets/models/pose_crouch_female.jpg" alt="" />
+          <img id="studioAdaptBg" class="studio-adapt-bg" src="./assets/models/faceless_female.jpg" alt="" />
+          <img id="studioModelImg" class="studio-model-img" src="./assets/models/faceless_female.jpg" alt="" />
           <div class="studio-scene-tint"></div>
           <div id="studioFloatSeg" class="studio-float-seg">
             <div id="sg-female" class="studio-float-opt active" onclick="setGender('female')">女模</div>
@@ -727,14 +727,14 @@ const CLOSET_STYLES = {
 
 const POSES = {
   female: [
+    { label: '标准站姿', file: 'faceless_female.jpg' },
     { label: '酷感微蹲', file: 'pose_crouch_female.jpg' },
     { label: '对镜拍', file: 'pose_mirror_female.jpg' },
     { label: '出街漫步', file: 'pose_walk_female.jpg' },
-    { label: '标准站姿', file: 'faceless_female.jpg' },
   ],
   male: [
-    { label: '侧身街拍', file: 'pose_side_male.jpg' },
     { label: '标准站姿', file: 'faceless_male.jpg' },
+    { label: '侧身街拍', file: 'pose_side_male.jpg' },
   ],
 };
 
