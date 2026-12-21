@@ -107,13 +107,18 @@
     align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer;
   }
 
-  /* 实景 DIY 衣柜（与小程序截屏 1:1 对齐） */
+  /* 实景 DIY 衣柜（与小程序截屏 1:1 对齐，完整显示上下边框不裁切） */
+  #pane-wardrobe.active { display: flex; flex-direction: column; height: 100%; padding-bottom: 8px; }
+  #closetView {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px;
+  }
   .closet-stage {
-    margin: 0 12px; border-radius: 14px; overflow: hidden; position: relative;
-    aspect-ratio: 356 / 572; background: #e8e5df;
+    height: 100%; max-height: 100%; width: auto; max-width: 100%;
+    border-radius: 14px; overflow: hidden; position: relative;
+    aspect-ratio: 440 / 775; background: #e8e5df;
     box-shadow: 0 8px 24px rgba(17, 19, 24, 0.09);
   }
-  .closet-bg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .closet-bg { width: 100%; height: 100%; object-fit: fill; display: block; }
   .closet-pill {
     position: absolute; background: rgba(255,255,255,0.92); backdrop-filter: blur(6px);
     padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 600; color: #374151;
@@ -807,7 +812,7 @@ function switchTab(tab) {
 function setWardrobeMode(m) {
   document.getElementById('wm-closet').classList.toggle('active', m === 'closet');
   document.getElementById('wm-shelf').classList.toggle('active', m === 'shelf');
-  document.getElementById('closetView').style.display = m === 'closet' ? 'block' : 'none';
+  document.getElementById('closetView').style.display = m === 'closet' ? 'flex' : 'none';
   document.getElementById('shelfView').classList.toggle('show', m === 'shelf');
   if (m === 'shelf') renderShelf();
 }
@@ -1307,15 +1312,27 @@ function renderOutfits() {
     ? STATE.outfits
     : STATE.outfits.filter(o => (o.occasion || '日常通勤') === STATE.outfitFilter);
   document.getElementById('outfitsCount').textContent = list.length;
-  document.getElementById('outfitsList').innerHTML = list.length ? list.map((o, idx) => `
+  document.getElementById('outfitsList').innerHTML = list.length ? list.map((o, idx) => {
+    const thumbs = (o.items || []).slice(0, 4).map(it => {
+      const src = it.cutout_url || (byId[it.garment_id] && byId[it.garment_id].cutout_url) || '';
+      return src ? `<img src="${src}" style="width:48px;height:48px;object-fit:contain;background:rgba(255,255,255,0.72);border-radius:10px;padding:4px;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.1));" alt="" />` : '';
+    }).join('');
+    const visual = o.cover_url
+      ? `<div style="background:${bgs[idx % bgs.length]};border-radius:14px;padding:10px;position:relative;display:grid;grid-template-columns:124px 1fr;gap:10px;align-items:center;margin-bottom:10px;">
+           <span style="position:absolute;top:16px;left:16px;background:rgba(17,19,24,0.76);color:#fff;font-size:10px;padding:3px 9px;border-radius:999px;z-index:2;">${o.occasion || '日常通勤'}</span>
+           <img src="${o.cover_url}" style="width:124px;height:165px;object-fit:cover;border-radius:10px;display:block;box-shadow:0 4px 12px rgba(0,0,0,0.1);" alt="${o.name}" />
+           <div style="display:flex;flex-direction:column;gap:8px;min-width:0;">
+             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:center;">${thumbs}</div>
+             <div style="font-size:11px;color:#4b5563;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${o.notes || '点击编辑可在穿搭台调整单品'}</div>
+           </div>
+         </div>`
+      : `<div style="background:${bgs[idx % bgs.length]};border-radius:14px;padding:18px 14px;position:relative;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+           <span style="position:absolute;top:10px;left:10px;background:rgba(17,19,24,0.72);color:#fff;font-size:10px;padding:3px 9px;border-radius:999px;">${o.occasion || '日常通勤'}</span>
+           ${thumbs}
+         </div>`;
+    return `
     <div class="card-white" style="margin:0 0 12px;">
-      <div style="background:${bgs[idx % bgs.length]};border-radius:14px;padding:18px 14px;position:relative;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <span style="position:absolute;top:10px;left:10px;background:rgba(17,19,24,0.72);color:#fff;font-size:10px;padding:3px 9px;border-radius:999px;">${o.occasion || '日常通勤'}</span>
-        ${(o.items || []).slice(0, 4).map(it => {
-          const src = it.cutout_url || (byId[it.garment_id] && byId[it.garment_id].cutout_url) || '';
-          return src ? `<img src="${src}" style="width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.12));" alt="" />` : '';
-        }).join('')}
-      </div>
+      ${visual}
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-size:15px;font-weight:700;">${o.name}</div>
@@ -1326,8 +1343,8 @@ function renderOutfits() {
           <button class="btn-dark" style="padding:6px 12px;font-size:11px;border-radius:999px;" onclick="wearOutfit(${o.id})">今日穿</button>
         </div>
       </div>
-    </div>
-  `).join('') : '<div class="card-white" style="margin:0;text-align:center;color:#9ca3af;padding:28px 14px;font-size:13px;">该分类暂无穿搭，去穿搭台保存一套吧</div>';
+    </div>`;
+  }).join('') : '<div class="card-white" style="margin:0;text-align:center;color:#9ca3af;padding:28px 14px;font-size:13px;">该分类暂无穿搭，去穿搭台保存一套吧</div>';
 }
 
 function openDecorSheet() { document.getElementById('decorSheet').classList.add('open'); }
