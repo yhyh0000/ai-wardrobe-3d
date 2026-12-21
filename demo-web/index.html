@@ -1,1367 +1,1114 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D 智能电子衣柜 · 预览端</title>
-  <style>
-    :root {
-      --bg: #f6f4ef;
-      --surface: #ffffff;
-      --surface-soft: #f1ede5;
-      --ink: #1e1d1b;
-      --ink-muted: #767168;
-      --accent: #22201d;
-      --accent-warm: #c28b5a;
-      --border: #e7e2d8;
-      --radius: 18px;
-      --shadow: 0 10px 30px rgba(24, 21, 16, 0.08);
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>3D 智能电子衣柜 · 在线体验版</title>
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --ink: #111318;
+    --sub: #6b7280;
+    --muted: #9ca3af;
+    --line: #e5e7eb;
+    --soft: #f3f4f6;
+    --gold: #c69c6d;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #eaecf0; color: var(--ink);
+  }
+  .stage-wrap {
+    min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 14px 12px;
+  }
+  .top-web-note {
+    font-size: 12px; color: #4b5563; margin-bottom: 10px; text-align: center;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  }
+  .top-web-note a {
+    color: #111318; font-weight: 600; text-decoration: none;
+    background: #fff; padding: 4px 10px; border-radius: 999px; border: 1px solid #d1d5db;
+  }
+  .phone-shell {
+    width: 390px; max-width: 100%; height: 820px; max-height: calc(100vh - 64px);
+    background: var(--bg); border-radius: 40px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(17, 19, 24, 0.18), 0 0 0 8px #1a1d24;
+    position: relative; display: flex; flex-direction: column;
+  }
+  @media (max-width: 480px) {
+    .stage-wrap { padding: 0; height: 100%; }
+    .top-web-note { display: none; }
+    .phone-shell {
+      width: 100%; height: 100vh; max-height: 100vh; border-radius: 0; box-shadow: none;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-      background: radial-gradient(circle at top left, #ece6da 0%, #dcd4c6 55%, #cfc5b4 100%);
-      color: var(--ink);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 18px 12px;
-    }
-    .phone-frame {
-      width: 100%;
-      max-width: 430px;
-      height: min(860px, calc(100vh - 24px));
-      background: var(--bg);
-      border-radius: 34px;
-      box-shadow: 0 28px 70px rgba(20, 17, 12, 0.25), 0 0 0 8px #1e1d1b;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
-    }
-    @media (max-width: 480px) {
-      body { padding: 0; background: var(--bg); }
-      .phone-frame { max-width: 100%; height: 100vh; border-radius: 0; box-shadow: none; }
-    }
-    .topbar {
-      padding: 16px 18px 12px;
-      background: rgba(246, 244, 239, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-    }
-    .brand { display: flex; flex-direction: column; }
-    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.4px; }
-    .brand small { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
-    .badge-3d {
-      background: linear-gradient(135deg, #252320, #55483a);
-      color: #fff;
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .main {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 16px 24px;
-    }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-    .tabbar {
-      height: 64px;
-      background: rgba(255, 255, 255, 0.96);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      flex-shrink: 0;
-    }
-    .tab-btn {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      color: var(--ink-muted);
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .tab-btn .ico { font-size: 19px; line-height: 1; }
-    .tab-btn.active { color: var(--ink); font-weight: 700; }
+  }
 
-    /* Stats & filters */
-    .stats-card {
-      background: linear-gradient(135deg, #23211e 0%, #3d362d 100%);
-      color: #fff;
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-    .stat-item { text-align: center; }
-    .stat-num { font-size: 22px; font-weight: 700; }
-    .stat-label { font-size: 11px; color: rgba(255,255,255,0.72); margin-top: 2px; }
+  /* 微信小程序顶部导航 + 胶囊 */
+  .wx-nav {
+    height: 52px; padding: 10px 14px 6px; background: var(--bg);
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    position: relative; z-index: 20;
+  }
+  .wx-nav-left { width: 84px; display: flex; align-items: center; }
+  .wx-back-btn {
+    width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.85);
+    border: 1px solid rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 14px;
+  }
+  .wx-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .wx-capsule {
+    width: 84px; height: 30px; border-radius: 999px; background: rgba(255,255,255,0.75);
+    border: 1px solid rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-around;
+    padding: 0 8px;
+  }
+  .wx-dots { display: flex; gap: 3px; align-items: center; }
+  .wx-dots i { width: 4px; height: 4px; border-radius: 50%; background: #111; display: block; }
+  .wx-dots i:nth-child(2) { width: 5px; height: 5px; }
+  .wx-sep { width: 1px; height: 14px; background: rgba(0,0,0,0.14); }
+  .wx-ring { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #111; display: flex; align-items: center; justify-content: center; }
+  .wx-ring::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #111; }
 
-    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .input {
-      width: 100%;
-      padding: 10px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 13px;
-      color: var(--ink);
-      outline: none;
-    }
-    .input:focus { border-color: var(--accent-warm); }
-    .pills {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .pills::-webkit-scrollbar { display: none; }
-    .pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 12px;
-      white-space: nowrap;
-      cursor: pointer;
-      color: var(--ink-muted);
-    }
-    .pill.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
+  /* 主内容滚动区 */
+  .wx-body { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; }
+  .wx-body::-webkit-scrollbar { display: none; }
+  .tab-pane { display: none; min-height: 100%; padding-bottom: 16px; }
+  .tab-pane.active { display: block; }
 
-    /* Garment grid */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    .g-card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      overflow: hidden;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-      position: relative;
-    }
-    .g-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-    .g-thumb {
-      height: 158px;
-      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f3efe7 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      padding: 10px;
-    }
-    .g-thumb img {
-      max-width: 92%;
-      max-height: 92%;
-      object-fit: contain;
-      filter: drop-shadow(0 10px 14px rgba(30,25,18,0.14));
-    }
-    .tag-3d {
-      position: absolute;
-      top: 9px;
-      left: 9px;
-      background: rgba(30, 29, 27, 0.82);
-      color: #fff;
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      letter-spacing: 0.5px;
-    }
-    .fav-dot {
-      position: absolute;
-      top: 8px;
-      right: 9px;
-      font-size: 15px;
-    }
-    .g-meta { padding: 10px 11px 12px; }
-    .g-title {
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .g-sub {
-      margin-top: 5px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--ink-muted);
-    }
-    .color-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .color-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1px solid rgba(0,0,0,0.14);
-      display: inline-block;
-    }
+  /* 底部 TabBar（1:1 复刻） */
+  .wx-tabbar {
+    height: 62px; background: #fff; border-top: 1px solid #eceef2;
+    display: flex; align-items: center; justify-content: space-around; flex-shrink: 0;
+    padding-bottom: env(safe-area-inset-bottom, 4px); z-index: 25;
+  }
+  .wx-tab {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; cursor: pointer; font-size: 10px; color: #8c93a0; user-select: none;
+  }
+  .wx-tab.active { color: #111318; font-weight: 600; }
+  .wx-tab img { width: 22px; height: 22px; object-fit: contain; }
 
-    /* Buttons */
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-warm { background: var(--accent-warm); color: #fff; }
-    .btn-soft { background: var(--surface-soft); color: var(--ink); }
-    .btn-danger { background: #fbeae8; color: #b9382b; }
-    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
-    .btn-block { width: 100%; }
+  /* 通用组件 */
+  .mode-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 14px 10px; }
+  .mode-seg {
+    background: #fff; border-radius: 999px; padding: 3px; display: inline-flex;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .mode-opt {
+    padding: 5px 14px; border-radius: 999px; font-size: 13px; color: #6b7280; cursor: pointer; font-weight: 500;
+  }
+  .mode-opt.active { background: #111318; color: #fff; font-weight: 600; }
+  .mini-icon-btn {
+    width: 32px; height: 32px; border-radius: 50%; background: #fff; display: flex;
+    align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer;
+  }
 
-    /* Upload form */
-    .upload-box {
-      border: 2px dashed #cfc7b8;
-      border-radius: var(--radius);
-      background: var(--surface);
-      padding: 22px 14px;
-      text-align: center;
-      cursor: pointer;
-      margin-bottom: 14px;
-    }
-    .upload-preview {
-      max-height: 180px;
-      max-width: 100%;
-      border-radius: 12px;
-      object-fit: contain;
-      display: none;
-      margin: 0 auto 8px;
-    }
-    .form-group { margin-bottom: 12px; }
-    .form-label { display: block; font-size: 12px; color: var(--ink-muted); margin-bottom: 5px; font-weight: 600; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* 实景 DIY 衣柜 */
+  .closet-stage {
+    margin: 0 12px; border-radius: 16px; overflow: hidden; position: relative;
+    aspect-ratio: 356 / 572; background: #e8e5df; box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+  .closet-bg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .closet-pill {
+    position: absolute; background: rgba(255,255,255,0.92); backdrop-filter: blur(6px);
+    padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 600; color: #222;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08); white-space: nowrap;
+  }
+  .closet-add-chip {
+    position: absolute; background: rgba(255,255,255,0.92); padding: 5px 11px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; color: #374151; box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: pointer;
+  }
+  .c-item {
+    position: absolute; cursor: pointer; transition: transform 0.18s ease;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .c-item:hover { transform: scale(1.06); }
+  .c-item img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.16)); }
+  .c-label {
+    margin-top: 2px; background: rgba(255,255,255,0.94); padding: 2px 7px; border-radius: 999px;
+    font-size: 9px; font-weight: 600; color: #1f2937; white-space: nowrap; max-width: 96px;
+    overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .c-sticker { position: absolute; pointer-events: none; }
 
-    /* Outfit Studio Canvas */
-    .studio-canvas {
-      width: 100%;
-      height: 360px;
-      border-radius: 20px;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-      touch-action: none;
-      user-select: none;
-    }
-    .bg-studio-warm { background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f1eadf 100%); }
-    .bg-studio-cool { background: radial-gradient(circle at 50% 35%, #f9fbfd 0%, #e4ebf2 100%); }
-    .bg-studio-grid {
-      background-color: #faf8f4;
-      background-image: linear-gradient(#ebe5da 1px, transparent 1px), linear-gradient(90deg, #ebe5da 1px, transparent 1px);
-      background-size: 22px 22px;
-    }
-    .bg-studio-dark { background: radial-gradient(circle at 50% 35%, #3c3a37 0%, #1c1b19 100%); }
+  /* 3D 开门动画遮罩 */
+  .intro-overlay {
+    position: absolute; inset: 0; background: #f3f4f6; z-index: 60;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.45s ease;
+  }
+  .intro-overlay.hide { opacity: 0; pointer-events: none; }
+  .intro-box {
+    width: 310px; height: 495px; position: relative; perspective: 1400px; border-radius: 16px;
+  }
+  .intro-inner {
+    position: absolute; inset: 0; border-radius: 16px; overflow: hidden; background: #e8e5df;
+  }
+  .intro-inner img.bg { width: 100%; height: 100%; object-fit: cover; }
+  .intro-doors { position: absolute; inset: 0; display: flex; perspective: 1400px; }
+  .intro-door {
+    width: 50%; height: 100%; position: relative; transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    backface-visibility: hidden; transform-style: preserve-3d;
+  }
+  .intro-door.left { transform-origin: left center; }
+  .intro-door.right { transform-origin: right center; }
+  .intro-doors.open .intro-door.left { transform: rotateY(-104deg); }
+  .intro-doors.open .intro-door.right { transform: rotateY(104deg); }
+  .intro-door img.door-bg { width: 100%; height: 100%; object-fit: fill; display: block; border-radius: 4px; }
+  .intro-hint { margin-top: 16px; font-size: 12px; color: #6b7280; }
 
-    .canvas-item {
-      position: absolute;
-      width: 145px;
-      height: 145px;
-      transform-origin: center center;
-      cursor: grab;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .canvas-item.selected {
-      outline: 2px dashed var(--accent-warm);
-      border-radius: 14px;
-      background: rgba(194, 139, 90, 0.08);
-    }
-    .canvas-item img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      pointer-events: none;
-      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.16));
-    }
-    .canvas-empty {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--ink-muted);
-      font-size: 13px;
-      pointer-events: none;
-    }
-    .studio-controls {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-bottom: 6px;
-    }
-    .slider-row input[type="range"] { flex: 1; accent-color: var(--accent-warm); }
+  /* 货架模式 */
+  .shelf-wrap { padding: 0 14px; display: none; }
+  .shelf-wrap.show { display: block; }
+  .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .search-ipt {
+    flex: 1; background: #fff; border: none; border-radius: 999px; padding: 8px 14px; font-size: 13px;
+    outline: none; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .pills-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; }
+  .pills-row::-webkit-scrollbar { display: none; }
+  .pill {
+    padding: 5px 12px; border-radius: 999px; background: #fff; color: #6b7280; font-size: 12px;
+    white-space: nowrap; cursor: pointer; border: none;
+  }
+  .pill.active { background: #111318; color: #fff; font-weight: 600; }
+  .shelf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .g-card {
+    background: #fff; border-radius: 16px; overflow: hidden; cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .g-thumb {
+    aspect-ratio: 1/1; background: #f8f9fa; position: relative; display: flex; align-items: center; justify-content: center;
+    padding: 12px;
+  }
+  .g-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .g-badge {
+    position: absolute; top: 8px; right: 8px; background: rgba(17,19,24,0.8); color: #fff;
+    font-size: 9px; padding: 2px 6px; border-radius: 999px; font-weight: 600;
+  }
+  .g-meta { padding: 8px 10px 10px; }
+  .g-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g-sub { font-size: 11px; color: #9ca3af; margin-top: 2px; }
 
-    .picker-strip {
-      display: flex;
-      gap: 9px;
-      overflow-x: auto;
-      padding: 6px 2px 10px;
-    }
-    .picker-item {
-      flex-shrink: 0;
-      width: 72px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .picker-item img { width: 56px; height: 56px; object-fit: contain; }
-    .picker-item span { display: block; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+  /* 快捷抽屉 & 装扮抽屉 */
+  .sheet-mask {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.36); z-index: 50;
+    display: none; align-items: flex-end;
+  }
+  .sheet-mask.open { display: flex; }
+  .sheet-box {
+    width: 100%; background: #fff; border-radius: 22px 22px 0 0; padding: 12px 16px 22px;
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .sheet-bar { width: 38px; height: 4px; border-radius: 999px; background: #d1d5db; margin: 0 auto 12px; }
+  .btn-dark {
+    background: #111318; color: #fff; border: none; border-radius: 12px; padding: 10px 14px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-light {
+    background: #f3f4f6; color: #111318; border: none; border-radius: 12px; padding: 10px 14px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
 
-    /* Outfit list cards */
-    .outfit-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .outfit-mini-canvas {
-      height: 175px;
-      border-radius: 14px;
-      position: relative;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-    .outfit-mini-canvas img {
-      position: absolute;
-      width: 82px;
-      height: 82px;
-      object-fit: contain;
-      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.14));
-    }
+  /* 详情页叠加层（含真 3D WebGL） */
+  .detail-overlay {
+    position: absolute; inset: 0; background: var(--bg); z-index: 40; display: none; flex-direction: column;
+  }
+  .detail-overlay.open { display: flex; }
+  .detail-scroll { flex: 1; overflow-y: auto; padding: 0 14px 20px; }
+  .detail-mode-bar {
+    display: grid; grid-template-columns: 1fr 1fr; background: #e5e7eb; border-radius: 12px; padding: 3px;
+    margin-bottom: 12px;
+  }
+  .detail-mode-btn {
+    text-align: center; padding: 7px 0; font-size: 13px; font-weight: 600; border-radius: 10px;
+    color: #6b7280; cursor: pointer;
+  }
+  .detail-mode-btn.active { background: #fff; color: #111318; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .detail-stage {
+    background: #fff; border-radius: 18px; height: 320px; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .detail-stage img { max-width: 78%; max-height: 82%; object-fit: contain; }
+  #glCanvas { width: 100%; height: 100%; display: none; cursor: grab; touch-action: none; }
+  .xr-controls { display: none; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .xr-controls.show { display: flex; }
+  .xr-btns { display: flex; gap: 6px; }
+  .xr-btn {
+    padding: 5px 11px; border-radius: 999px; background: #fff; border: 1px solid #e5e7eb;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .xr-btn.active { background: #111318; color: #fff; border-color: #111318; }
+  .light-dots { display: flex; gap: 6px; align-items: center; }
+  .light-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #d1d5db; cursor: pointer; }
+  .light-dot.active { border-color: #111318; transform: scale(1.1); }
 
-    /* Modal 3D Viewer */
-    .modal-mask {
-      position: absolute;
-      inset: 0;
-      background: rgba(18, 16, 14, 0.56);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 50;
-    }
-    .modal-mask.open { display: flex; }
-    .modal-sheet {
-      width: 100%;
-      max-height: 92%;
-      background: var(--bg);
-      border-radius: 26px 26px 0 0;
-      padding: 14px 16px 22px;
-      overflow-y: auto;
-    }
-    .viewer-stage {
-      width: 100%;
-      height: 310px;
-      border-radius: 20px;
-      background: radial-gradient(circle at 50% 38%, #ffffff 0%, #eae3d6 75%, #dcd3c2 100%);
-      position: relative;
-      overflow: hidden;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-    }
-    #glbCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: grab;
-      touch-action: none;
-    }
-    #glbCanvas:active { cursor: grabbing; }
-    .viewer-hint {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(25, 23, 20, 0.72);
-      color: #fff;
-      font-size: 11px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      pointer-events: none;
-      white-space: nowrap;
-    }
-    .toast {
-      position: absolute;
-      top: 74px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(25, 23, 20, 0.9);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      z-index: 90;
-      display: none;
-      white-space: nowrap;
-    }
-  </style>
+  /* 穿搭台 */
+  .studio-stage {
+    margin: 0 14px 10px; border-radius: 18px; height: 320px; position: relative; overflow: hidden;
+    background: #e9e6df; display: flex; align-items: center; justify-content: center;
+  }
+  .studio-stage.scene-cafe { background: linear-gradient(135deg, #d8c7b4, #efe7dc); }
+  .studio-stage.scene-beach { background: linear-gradient(135deg, #f3d5b5, #b9d6ea); }
+  .studio-stage.scene-living { background: linear-gradient(135deg, #f2ece1, #e3dcd0); }
+  .studio-stage.scene-night { background: linear-gradient(135deg, #1b1f32, #372948); }
+  .studio-model-img { width: 100%; height: 100%; object-fit: cover; }
+  .studio-float-seg {
+    position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.92);
+    border-radius: 999px; padding: 3px; display: flex; gap: 2px;
+  }
+  .studio-float-opt {
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer; color: #4b5563;
+  }
+  .studio-float-opt.active { background: #111318; color: #fff; }
+  .studio-worn-badge {
+    position: absolute; bottom: 10px; left: 10px; right: 10px;
+    background: rgba(17,19,24,0.78); color: #fff; border-radius: 12px; padding: 6px 10px;
+    font-size: 11px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .canvas-item { position: absolute; width: 96px; height: 96px; cursor: grab; user-select: none; touch-action: none; }
+  .canvas-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.18)); }
+
+  /* 穿搭集 & 我的 */
+  .card-white { background: #fff; border-radius: 16px; padding: 12px 14px; margin: 0 14px 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+  .profile-dark {
+    margin: 4px 14px 12px; border-radius: 18px; padding: 16px;
+    background: linear-gradient(135deg, #23262f, #14161c); color: #fff;
+  }
+  .toast {
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+    background: rgba(17,19,24,0.9); color: #fff; padding: 8px 16px; border-radius: 999px;
+    font-size: 12px; z-index: 90; display: none; white-space: nowrap;
+  }
+</style>
 </head>
 <body>
-<div style="background:#16181d;color:#f5f5f7;font-size:12px;text-align:center;padding:8px 12px;line-height:1.5;">
-  ✨ <b>GitHub Pages 在线 3D 体验版</b>（内置示范单品，支持 360° 旋转 3D 模型与穿搭台）·
-  <a href="https://github.com/yhyh0000/ai-wardrobe-3d" target="_blank" style="color:#d6ae74;text-decoration:underline;">GitHub 源码 & 一键部署</a>
-</div>
-  <div class="phone-frame">
-    <div class="topbar">
-      <div class="brand">
-        <h1>3D 智能衣柜</h1>
-        <small>拍照去背 · 实时 3D 模型 · 自由穿搭</small>
+<div class="stage-wrap">
+  <div class="top-web-note">
+    <span>✨ GitHub Pages 小程序 1:1 交互体验版（内置示范数据，支持 3D 旋转与穿搭台）</span>
+    <a href="https://github.com/yhyh0000/ai-wardrobe-3d" target="_blank">GitHub 源码 & 一键部署 ↗</a>
+  </div>
+
+  <div class="phone-shell">
+    <!-- 顶部小程序导航 -->
+    <div class="wx-nav">
+      <div class="wx-nav-left">
+        <div id="navBackBtn" class="wx-back-btn" style="display:none;" onclick="closeDetail()">‹</div>
       </div>
-      <span class="badge-3d">WebGL 3D 预览</span>
+      <div id="navTitle" class="wx-title">衣柜</div>
+      <div class="wx-capsule">
+        <div class="wx-dots"><i></i><i></i><i></i></div>
+        <div class="wx-sep"></div>
+        <div class="wx-ring"></div>
+      </div>
     </div>
 
     <div id="toast" class="toast"></div>
 
-    <div class="main">
-      <!-- TAB 1: 衣柜 -->
-      <section id="tab-wardrobe" class="tab-pane active">
-        <div class="stats-card">
-          <div class="stat-item"><div class="stat-num" id="statGarments">0</div><div class="stat-label">衣柜单品</div></div>
-          <div class="stat-item"><div class="stat-num" id="statOutfits">0</div><div class="stat-label">穿搭方案</div></div>
-          <div class="stat-item"><div class="stat-num" id="statLogs">0</div><div class="stat-label">打卡天数</div></div>
+    <!-- 3D 开门动画遮罩 -->
+    <div id="introOverlay" class="intro-overlay" onclick="skipIntro()">
+      <div class="intro-box">
+        <div class="intro-inner">
+          <img id="introInnerImg" class="bg" src="./assets/closets/cartoon_bear_interior.jpg" alt="" />
         </div>
-
-        <div class="search-row">
-          <input id="searchInput" class="input" placeholder="搜索衣服名称、品牌、颜色或标签..." />
-        </div>
-
-        <div id="categoryPills" class="pills"></div>
-        <div id="seasonPills" class="pills"></div>
-        <div id="garmentGrid" class="grid-2"></div>
-      </section>
-
-      <!-- TAB 2: 拍照入库 -->
-      <section id="tab-add" class="tab-pane">
-        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
-          <img id="uploadPreview" class="upload-preview" alt="preview" />
-          <div id="uploadPlaceholder">
-            <div style="font-size:34px;margin-bottom:6px;">📸</div>
-            <div style="font-weight:700;font-size:14px;">点击拍照或选择衣服照片</div>
-            <div style="font-size:12px;color:#767168;margin-top:4px;">自动抠图去背景 + 提取主色 + 1 秒生成 3D .glb 模型</div>
+        <div id="introDoors" class="intro-doors">
+          <div class="intro-door left">
+            <img id="introDoorL" class="door-bg" src="./assets/closets/cartoon_bear_door_l.jpg" alt="" />
+            <img src="./assets/stickers/tag_vip.svg" style="position:absolute;left:22%;top:28%;width:58px;" alt="" />
+            <img src="./assets/stickers/sparkle.svg" style="position:absolute;left:64%;top:18%;width:32px;" alt="" />
           </div>
-          <input id="fileInput" type="file" accept="image/*" capture="environment" style="display:none" />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">单品名称（留空自动按颜色+品类命名）</label>
-          <input id="addName" class="input" placeholder="例如：杏色宽松针织衫" />
-        </div>
-        <div class="row-2">
-          <div class="form-group">
-            <label class="form-label">分类</label>
-            <select id="addCategory" class="input"></select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">适合季节</label>
-            <select id="addSeason" class="input"></select>
+          <div class="intro-door right">
+            <img id="introDoorR" class="door-bg" src="./assets/closets/cartoon_bear_door_r.jpg" alt="" />
+            <img src="./assets/stickers/ootd.svg" style="position:absolute;left:24%;top:35%;width:56px;" alt="" />
+            <img src="./assets/stickers/cat.svg" style="position:absolute;left:42%;top:72%;width:32px;" alt="" />
           </div>
         </div>
-        <div class="row-2">
-          <div class="form-group">
-            <label class="form-label">品牌（选填）</label>
-            <input id="addBrand" class="input" placeholder="UNIQLO / ZARA" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">风格标签（逗号分隔）</label>
-            <input id="addTags" class="input" placeholder="通勤,显瘦,百搭" />
-          </div>
-        </div>
-        <button id="btnUpload" class="btn btn-primary btn-block" onclick="handleUpload()">✨ 一键抠图并生成 3D 模型入库</button>
-      </section>
-
-      <!-- TAB 3: 自由穿搭台 -->
-      <section id="tab-studio" class="tab-pane">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;">
-          <div style="display:flex;gap:5px;">
-            <button class="btn btn-soft btn-sm" onclick="setCanvasBg('studio-warm')">暖棚</button>
-            <button class="btn btn-soft btn-sm" onclick="setCanvasBg('studio-cool')">冷白</button>
-            <button class="btn btn-soft btn-sm" onclick="setCanvasBg('studio-grid')">网格</button>
-            <button class="btn btn-soft btn-sm" onclick="setCanvasBg('studio-dark')">暗调</button>
-          </div>
-          <div style="display:flex;gap:5px;">
-            <button class="btn btn-warm btn-sm" onclick="randomMix()">🎲 灵感搭</button>
-            <button class="btn btn-soft btn-sm" onclick="clearCanvas()">清空</button>
-          </div>
-        </div>
-
-        <div id="studioCanvas" class="studio-canvas bg-studio-warm">
-          <div id="canvasEmpty" class="canvas-empty">
-            <div style="font-size:28px;margin-bottom:6px;">🧥👖👟</div>
-            <div>点击下方衣物放入画布，或点「灵感搭」</div>
-          </div>
-        </div>
-
-        <div id="studioControls" class="studio-controls" style="display:none;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <strong id="selectedItemName" style="font-size:12px;">已选中单品</strong>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-soft btn-sm" onclick="bringToFront()">置顶</button>
-              <button class="btn btn-danger btn-sm" onclick="removeSelected()">移除</button>
-            </div>
-          </div>
-          <div class="slider-row">
-            <span>大小</span>
-            <input id="scaleSlider" type="range" min="0.5" max="1.6" step="0.05" value="1" oninput="updateSelectedTransform()" />
-            <span id="scaleVal">1.0x</span>
-          </div>
-          <div class="slider-row" style="margin-bottom:0;">
-            <span>角度</span>
-            <input id="rotSlider" type="range" min="-35" max="35" step="1" value="0" oninput="updateSelectedTransform()" />
-            <span id="rotVal">0°</span>
-          </div>
-        </div>
-
-        <div class="form-label" style="margin-bottom:4px;">点选衣柜单品加入画布：</div>
-        <div id="studioPicker" class="picker-strip"></div>
-
-        <div class="row-2" style="margin-top:8px;">
-          <input id="outfitName" class="input" placeholder="穿搭方案名称" />
-          <select id="outfitOccasion" class="input"></select>
-        </div>
-        <button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="saveOutfit()">💾 保存这套穿搭方案</button>
-      </section>
-
-      <!-- TAB 4: 穿搭 & 日历 -->
-      <section id="tab-outfits" class="tab-pane">
-        <div style="font-weight:700;font-size:14px;margin-bottom:10px;">📅 最近穿衣打卡 (OOTD)</div>
-        <div id="wearLogList" style="margin-bottom:16px;"></div>
-        <div style="font-weight:700;font-size:14px;margin-bottom:10px;">✨ 已保存的穿搭方案</div>
-        <div id="outfitList"></div>
-      </section>
+      </div>
+      <div id="introHint" class="intro-hint">正在为你推开「奶呼呼小熊」衣帽间...</div>
     </div>
 
-    <nav class="tabbar">
-      <button class="tab-btn active" data-tab="wardrobe" onclick="switchTab('wardrobe')"><span class="ico">🚪</span>衣柜</button>
-      <button class="tab-btn" data-tab="add" onclick="switchTab('add')"><span class="ico">📸</span>入库</button>
-      <button class="tab-btn" data-tab="studio" onclick="switchTab('studio')"><span class="ico">🎨</span>穿搭台</button>
-      <button class="tab-btn" data-tab="outfits" onclick="switchTab('outfits')"><span class="ico">📅</span>穿搭集</button>
-    </nav>
+    <!-- 主体页面区 -->
+    <div class="wx-body">
+      <!-- 1. 衣柜 Tab -->
+      <div id="pane-wardrobe" class="tab-pane active">
+        <div class="mode-bar">
+          <div class="mode-seg">
+            <div id="wm-closet" class="mode-opt active" onclick="setWardrobeMode('closet')">衣柜</div>
+            <div id="wm-shelf" class="mode-opt" onclick="setWardrobeMode('shelf')">货架</div>
+          </div>
+          <div class="mini-icon-btn" onclick="setWardrobeMode('shelf'); document.getElementById('shelfKw').focus();">
+            <img src="./assets/icons/search.svg" style="width:15px;height:15px;" alt="" />
+          </div>
+        </div>
 
-    <!-- 3D 单品详情弹窗 -->
-    <div id="detailModal" class="modal-mask" onclick="if(event.target===this) closeDetail()">
-      <div class="modal-sheet">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong id="detailTitle" style="font-size:16px;">单品 3D 展示</strong>
-          <button class="btn btn-soft btn-sm" onclick="closeDetail()">关闭</button>
+        <!-- 实景 DIY 衣柜 -->
+        <div id="closetView">
+          <div class="closet-stage">
+            <img id="closetInteriorImg" class="closet-bg" src="./assets/closets/cartoon_bear_interior.jpg" alt="" />
+            <div class="closet-pill" style="left:14px;top:14px;">顶层展格 · 包配</div>
+            <div class="closet-add-chip" style="left:116px;top:52px;" onclick="switchTab('add')">+ 放包配</div>
+            <div class="closet-add-chip" style="right:14px;top:210px;" onclick="switchTab('add')">+ 挂新衣</div>
+            <div class="closet-add-chip" style="left:114px;top:372px;" onclick="switchTab('add')">+ 挂下装</div>
+            <div class="closet-add-chip" style="left:114px;top:492px;" onclick="switchTab('add')">+ 拍新鞋</div>
+
+            <img src="./assets/stickers/plant.svg" class="c-sticker" style="right:22px;top:58px;width:36px;" alt="" />
+            <img src="./assets/stickers/ootd.svg" class="c-sticker" style="right:22px;bottom:112px;width:58px;transform:rotate(-5deg);" alt="" />
+
+            <div id="closetSlots"></div>
+          </div>
         </div>
-        <div class="viewer-stage">
-          <canvas id="glbCanvas"></canvas>
-          <div id="viewerHint" class="viewer-hint">👆 左右/上下拖拽 360° 旋转真 3D 模型 · 滚轮缩放</div>
+
+        <!-- 货架模式 -->
+        <div id="shelfView" class="shelf-wrap">
+          <div class="search-row">
+            <input id="shelfKw" class="search-ipt" placeholder="搜名称、品牌、色系或标签..." oninput="renderShelf()" />
+          </div>
+          <div id="shelfPills" class="pills-row"></div>
+          <div id="shelfGrid" class="shelf-grid"></div>
         </div>
-        <div style="display:flex;gap:8px;margin-bottom:12px;">
-          <button class="btn btn-soft btn-sm" style="flex:1" onclick="toggleAutoSpin()">🔄 开关自动旋转</button>
-          <button id="btnUpgrade3d" class="btn btn-warm btn-sm" style="flex:1" onclick="upgrade3D()">✨ 高清 3D 重建</button>
-          <button class="btn btn-primary btn-sm" style="flex:1" onclick="markWorn()">👕 今天穿了</button>
+      </div>
+
+      <!-- 2. 入库 Tab -->
+      <div id="pane-add" class="tab-pane" style="padding: 6px 14px;">
+        <div class="card-white" style="margin:0 0 12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-weight:700;font-size:14px;">选择品类</span>
+            <span style="font-size:11px;background:#f3f4f6;padding:4px 10px;border-radius:999px;color:#4b5563;">批量传多张</span>
+          </div>
+          <div class="pills-row" style="padding-bottom:0;">
+            <span class="pill active">上衣</span><span class="pill">外套</span><span class="pill">下装</span>
+            <span class="pill">连衣裙</span><span class="pill">鞋子</span><span class="pill">包包</span>
+          </div>
         </div>
-        <div id="detailInfo" style="font-size:12px;color:#5d5850;line-height:1.8;background:#fff;padding:12px;border-radius:14px;border:1px solid #e7e2d8;margin-bottom:10px;"></div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-soft btn-block" onclick="addDetailToStudio()">🎨 放到穿搭画布</button>
-          <button class="btn btn-danger" onclick="deleteCurrentGarment()">删除</button>
+        <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-bottom:12px;">
+          <label style="background:#fff;border:1.5px dashed #d1d5db;border-radius:16px;height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;">
+            <span style="position:absolute;top:10px;left:10px;background:#111318;color:#fff;font-size:10px;padding:2px 8px;border-radius:999px;">正面主图</span>
+            <img id="addPreviewImg" style="display:none;max-width:85%;max-height:75%;object-fit:contain;" alt="" />
+            <div id="addEmptyHint" style="text-align:center;padding:0 10px;">
+              <div style="width:40px;height:40px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">📷</div>
+              <div style="font-size:13px;font-weight:600;">点击拍照 / 选图</div>
+              <div style="font-size:10px;color:#9ca3af;margin-top:4px;">支持本地选图预览</div>
+            </div>
+            <input type="file" accept="image/*" style="display:none;" onchange="previewLocalUpload(this)" />
+          </label>
+          <div style="background:#f8f9fa;border:1.5px dashed #e5e7eb;border-radius:16px;height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 10px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">📷</div>
+            <div style="font-size:13px;font-weight:600;">补拍背面</div>
+            <div style="font-size:10px;color:#9ca3af;margin-top:4px;">补拍后背面 3D 更真实</div>
+          </div>
+        </div>
+        <div class="card-white" style="margin:0 0 12px;font-size:13px;">
+          <div style="display:flex;justify-content:space-between;padding:4px 0;">
+            <span style="font-weight:600;">图片处理</span><span style="color:#6b7280;">自动去背 · 熨平 ›</span>
+          </div>
+          <div style="height:1px;background:#f3f4f6;margin:8px 0;"></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;">
+            <span style="font-weight:600;">名称与标签（选填）</span><span style="color:#6b7280;">自动命名 · 四季 ›</span>
+          </div>
+        </div>
+        <button class="btn-dark" style="width:100%;padding:13px;font-size:14px;" onclick="showToast('纯静态演示版：部署开源后端即可自动去背并生成 3D .glb 模型')">存入衣柜</button>
+      </div>
+
+      <!-- 3. 穿搭台 Tab -->
+      <div id="pane-studio" class="tab-pane">
+        <div class="mode-bar">
+          <div class="mode-seg">
+            <div id="sm-model" class="mode-opt active" onclick="setStudioMode('model')">模特试穿</div>
+            <div id="sm-flat" class="mode-opt" onclick="setStudioMode('flat')">平铺搭配</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-dark" style="padding:5px 12px;border-radius:999px;font-size:12px;" onclick="inspireOutfit()">灵感搭</button>
+            <button class="btn-light" style="padding:5px 12px;border-radius:999px;font-size:12px;" onclick="clearStudio()">清空</button>
+          </div>
+        </div>
+
+        <div id="studioStage" class="studio-stage">
+          <img id="studioModelImg" class="studio-model-img" src="./assets/models/pose_crouch_female.jpg" alt="" />
+          <div id="studioFloatSeg" class="studio-float-seg">
+            <div id="sg-female" class="studio-float-opt active" onclick="setGender('female')">女模</div>
+            <div id="sg-male" class="studio-float-opt" onclick="setGender('male')">男模</div>
+          </div>
+          <div id="studioCanvasLayer" style="position:absolute;inset:0;display:none;"></div>
+          <div id="studioWornBar" class="studio-worn-badge">
+            <span id="studioWornText">点击下方单品上身试穿</span>
+          </div>
+        </div>
+
+        <div id="studioSceneControls" style="padding:0 14px 8px;">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px;color:#6b7280;">
+            <span>姿势</span>
+            <div class="pills-row" style="padding-bottom:0;">
+              <span class="pill active" onclick="setPose('pose_crouch_female.jpg', this)">酷感微蹲</span>
+              <span class="pill" onclick="setPose('pose_mirror_female.jpg', this)">对镜拍</span>
+              <span class="pill" onclick="setPose('pose_walk_female.jpg', this)">出街漫步</span>
+              <span class="pill" onclick="setPose('faceless_female.jpg', this)">标准站姿</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#6b7280;">
+            <span>背景</span>
+            <div class="pills-row" style="padding-bottom:0;">
+              <span class="pill active" onclick="setScene('', this)">默认影棚</span>
+              <span class="pill" onclick="setScene('scene-cafe', this)">街角咖啡</span>
+              <span class="pill" onclick="setScene('scene-beach', this)">日落海边</span>
+              <span class="pill" onclick="setScene('scene-living', this)">奶油客厅</span>
+              <span class="pill" onclick="setScene('scene-night', this)">霓虹夜街</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="studioPicker" class="pills-row" style="padding:0 14px 10px;"></div>
+        <div style="padding:0 14px;display:flex;gap:8px;">
+          <input id="outfitTitleInput" class="search-ipt" style="border-radius:12px;" placeholder="命名这套穿搭（如：周末松弛通勤）" />
+          <button class="btn-dark" onclick="saveCurrentOutfit()">保存穿搭</button>
+        </div>
+      </div>
+
+      <!-- 4. 穿搭集 Tab -->
+      <div id="pane-outfits" class="tab-pane" style="padding: 4px 14px;">
+        <div style="font-weight:700;font-size:14px;margin-bottom:8px;">最近穿搭</div>
+        <div class="card-white" style="margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div id="latestOotdTitle" style="font-weight:700;font-size:14px;">2026-12-21 · 秋日松弛风衣通勤</div>
+            <div style="font-size:11px;color:#9ca3af;margin-top:3px;">多云 20°C 试穿风衣叠穿</div>
+          </div>
+          <span style="background:#111318;color:#fff;font-size:10px;padding:3px 9px;border-radius:999px;font-weight:700;">OOTD</span>
+        </div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:8px;">我的穿搭 <span id="outfitsCount" style="color:#9ca3af;font-weight:500;">2</span></div>
+        <div id="outfitsList"></div>
+      </div>
+
+      <!-- 5. 我的 Tab -->
+      <div id="pane-settings" class="tab-pane">
+        <div class="profile-dark">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <div style="width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-size:20px;">👤</div>
+            <div>
+              <div style="font-size:16px;font-weight:700;">微信用户（在线演示）</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">AI WARDROBE 3D · 开源体验空间</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:12px;">
+            <div style="display:flex;gap:16px;font-size:12px;">
+              <span><b style="font-size:16px;">6</b> 单品</span>
+              <span><b id="myOutfitCount" style="font-size:16px;">2</b> 穿搭</span>
+              <span><b id="myLogCount" style="font-size:16px;">1</b> 打卡</span>
+            </div>
+            <button onclick="switchTab('studio');inspireOutfit();" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:999px;padding:5px 12px;font-size:11px;cursor:pointer;">灵感搭</button>
+          </div>
+        </div>
+
+        <div style="padding:0 16px 6px;font-size:12px;color:#6b7280;">衣柜与外观</div>
+        <div class="card-white">
+          <div onclick="openDecorSheet()" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;cursor:pointer;">
+            <div>
+              <div style="font-size:14px;font-weight:600;">装扮衣柜（切换主题皮肤）</div>
+              <div id="curClosetLabel" style="font-size:11px;color:#9ca3af;margin-top:2px;">奶呼呼小熊 · 奶萌小熊门</div>
+            </div>
+            <span style="color:#9ca3af;">›</span>
+          </div>
+          <div style="height:1px;background:#f3f4f6;margin:8px 0;"></div>
+          <div onclick="replayIntro()" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;cursor:pointer;">
+            <div>
+              <div style="font-size:14px;font-weight:600;">开门预览（重播 3D 开门动画）</div>
+              <div style="font-size:11px;color:#9ca3af;margin-top:2px;">查看衣柜推开瞬间效果</div>
+            </div>
+            <span style="color:#9ca3af;">›</span>
+          </div>
+        </div>
+
+        <div style="padding:4px 16px 6px;font-size:12px;color:#6b7280;">开源与部署</div>
+        <div class="card-white">
+          <a href="https://github.com/yhyh0000/ai-wardrobe-3d" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;text-decoration:none;color:inherit;">
+            <div>
+              <div style="font-size:14px;font-weight:600;">GitHub 开源仓库（含一键部署脚本）</div>
+              <div style="font-size:11px;color:#9ca3af;margin-top:2px;">欢迎 Star、提 Issue 或提交 PR 共同完善</div>
+            </div>
+            <span style="color:#9ca3af;">↗</span>
+          </a>
         </div>
       </div>
     </div>
+
+    <!-- 单品详情页叠加层（含真 3D WebGL 旋转） -->
+    <div id="detailOverlay" class="detail-overlay">
+      <div class="detail-scroll">
+        <div class="detail-mode-bar">
+          <div id="dm-flat" class="detail-mode-btn active" onclick="setDetailMode('flat')">平面图</div>
+          <div id="dm-3d" class="detail-mode-btn" onclick="setDetailMode('3d')">3D 视图</div>
+        </div>
+        <div id="detailStage" class="detail-stage">
+          <img id="detailFlatImg" src="" alt="" />
+          <canvas id="glCanvas"></canvas>
+        </div>
+        <div id="xrControls" class="xr-controls">
+          <div class="xr-btns">
+            <button class="xr-btn" onclick="setViewAngle(0)">正面</button>
+            <button class="xr-btn" onclick="setViewAngle(Math.PI/2)">侧面</button>
+            <button class="xr-btn" onclick="setViewAngle(Math.PI)">背面</button>
+            <button id="spinToggleBtn" class="xr-btn active" onclick="toggleSpin()">旋转中</button>
+          </div>
+          <div class="light-dots">
+            <div class="light-dot active" style="background:#f5f5f4;" onclick="setStageLight('#ffffff', this)"></div>
+            <div class="light-dot" style="background:#f5e6cf;" onclick="setStageLight('#f6efe3', this)"></div>
+            <div class="light-dot" style="background:#1c1f26;" onclick="setStageLight('#1a1d24', this)"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+          <button class="btn-dark" onclick="sendDetailToStudio()">去搭配</button>
+          <button class="btn-light" onclick="showToast('纯静态演示版：本地后端支持 AI 熨平整理')">整理熨平</button>
+          <button class="btn-light" onclick="wearDetail()">已穿 +1</button>
+        </div>
+        <div id="detailSpecCard" class="card-white" style="margin:0;"></div>
+      </div>
+    </div>
+
+    <!-- 单品快捷抽屉 -->
+    <div id="quickSheet" class="sheet-mask" onclick="if(event.target===this) closeQuickSheet()">
+      <div class="sheet-box">
+        <div class="sheet-bar"></div>
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
+          <img id="qsImg" src="" style="width:72px;height:72px;object-fit:contain;background:#f3f4f6;border-radius:12px;padding:6px;" alt="" />
+          <div style="flex:1;min-width:0;">
+            <div id="qsName" style="font-size:16px;font-weight:700;"></div>
+            <div id="qsTags" style="font-size:11px;color:#6b7280;margin-top:4px;"></div>
+            <div id="qsBrand" style="font-size:11px;color:#9ca3af;margin-top:4px;"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <button class="btn-dark" onclick="openDetailFromSheet()">查看详情</button>
+          <button class="btn-light" onclick="sendSheetToStudio()">拿去穿搭</button>
+          <button class="btn-light" onclick="wearSheet()">今天穿它</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 装扮衣柜抽屉 -->
+    <div id="decorSheet" class="sheet-mask" onclick="if(event.target===this) closeDecorSheet()">
+      <div class="sheet-box">
+        <div class="sheet-bar"></div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:10px;">选择衣柜主题皮肤</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="btn-light" onclick="applyClosetStyle('bear')">🧸 奶呼呼小熊</button>
+          <button class="btn-light" onclick="applyClosetStyle('white')">🤍 纯白 DIY</button>
+          <button class="btn-light" onclick="applyClosetStyle('walnut')">🪵 胡桃木 VIP</button>
+          <button class="btn-light" onclick="applyClosetStyle('blush')">🌸 奶油法式</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部 5 Tab 栏 -->
+    <div class="wx-tabbar">
+      <div class="wx-tab active" data-tab="wardrobe" onclick="switchTab('wardrobe')">
+        <img src="./assets/tabbar/wardrobe-active.png" data-off="./assets/tabbar/wardrobe.png" data-on="./assets/tabbar/wardrobe-active.png" alt="" />
+        <span>衣柜</span>
+      </div>
+      <div class="wx-tab" data-tab="add" onclick="switchTab('add')">
+        <img src="./assets/tabbar/add.png" data-off="./assets/tabbar/add.png" data-on="./assets/tabbar/add-active.png" alt="" />
+        <span>入库</span>
+      </div>
+      <div class="wx-tab" data-tab="studio" onclick="switchTab('studio')">
+        <img src="./assets/tabbar/studio.png" data-off="./assets/tabbar/studio.png" data-on="./assets/tabbar/studio-active.png" alt="" />
+        <span>穿搭台</span>
+      </div>
+      <div class="wx-tab" data-tab="outfits" onclick="switchTab('outfits')">
+        <img src="./assets/tabbar/outfits.png" data-off="./assets/tabbar/outfits.png" data-on="./assets/tabbar/outfits-active.png" alt="" />
+        <span>穿搭集</span>
+      </div>
+      <div class="wx-tab" data-tab="settings" onclick="switchTab('settings')">
+        <img src="./assets/tabbar/profile.png" data-off="./assets/tabbar/profile.png" data-on="./assets/tabbar/profile-active.png" alt="" />
+        <span>我的</span>
+      </div>
+    </div>
   </div>
+</div>
 
 <script>
-(function () {
-  const realFetch = window.fetch.bind(window);
-  let dbPromise = null;
-  async function getDb() {
-    if (!dbPromise) {
-      dbPromise = realFetch('./data/demo.json').then(r => r.json()).then(d => {
-        const icons = { top: '👕', outer: '🧥', bottom: '👖', dress: '👗', shoes: '👟', bag: '👜', accessory: '🧢' };
-        d.meta.categories = (d.meta.categories || []).map(c => ({ icon: icons[c.id] || '✨', ...c }));
-        d.meta.stats = {
-          garment_count: d.garments.length,
-          outfit_count: d.outfits.length,
-          wear_log_count: d.wear_logs.length,
-        };
-        return d;
-      });
-    }
-    return dbPromise;
-  }
-  function jsonResp(obj, status = 200) {
-    return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
-  }
-  window.fetch = async function (input, init = {}) {
-    const url = typeof input === 'string' ? input : input.url;
-    if (!url || !url.includes('/api/')) {
-      return realFetch(input, init);
-    }
-    const db = await getDb();
-    const apiPath = url.slice(url.indexOf('/api/'));
-    const [pathOnly, queryStr] = apiPath.split('?');
-    const method = (init.method || 'GET').toUpperCase();
+const CLOSET_STYLES = {
+  bear: { name: '奶呼呼小熊', interior: './assets/closets/cartoon_bear_interior.jpg', doorL: './assets/closets/cartoon_bear_door_l.jpg', doorR: './assets/closets/cartoon_bear_door_r.jpg' },
+  white: { name: '纯白 DIY', interior: './assets/closets/white_diy_interior.jpg', doorL: './assets/closets/white_diy_door_l.jpg', doorR: './assets/closets/white_diy_door_r.jpg' },
+  walnut: { name: '胡桃木 VIP', interior: './assets/closets/walnut_vip_interior.jpg', doorL: './assets/closets/walnut_vip_door_l.jpg', doorR: './assets/closets/walnut_vip_door_r.jpg' },
+  blush: { name: '奶油法式', interior: './assets/closets/blush_atelier_interior.jpg', doorL: './assets/closets/blush_atelier_door_l.jpg', doorR: './assets/closets/blush_atelier_door_r.jpg' },
+};
 
-    if (pathOnly === '/api/meta') {
-      db.meta.stats = { garment_count: db.garments.length, outfit_count: db.outfits.length, wear_log_count: db.wear_logs.length };
-      return jsonResp(db.meta);
-    }
-    if (pathOnly === '/api/garments' && method === 'GET') {
-      const qs = new URLSearchParams(queryStr || '');
-      const cat = qs.get('category') || 'all';
-      const season = qs.get('season') || '全部';
-      const kw = (qs.get('keyword') || '').trim().toLowerCase();
-      const items = db.garments.filter(g => {
-        if (cat !== 'all' && g.category !== cat) return false;
-        if (season !== '全部' && g.season !== season && g.season !== '四季') return false;
-        if (kw && !(g.name + ' ' + g.brand + ' ' + g.tags).toLowerCase().includes(kw)) return false;
-        return true;
-      });
-      return jsonResp({ items });
-    }
-    if (pathOnly === '/api/garments/upload' && method === 'POST') {
-      return jsonResp({ detail: '当前为 GitHub Pages 纯静态演示版，上传入库请本地或 Docker 启动后端体验完整功能' }, 400);
-    }
-    const gMatch = pathOnly.match(/^\/api\/garments\/(\d+)(?:\/(wear|upgrade-3d))?$/);
-    if (gMatch) {
-      const gid = Number(gMatch[1]);
-      const action = gMatch[2];
-      const idx = db.garments.findIndex(x => x.id === gid);
-      if (idx < 0) return jsonResp({ detail: 'not found' }, 404);
-      if (!action && method === 'GET') return jsonResp(db.garments[idx]);
-      if (!action && method === 'DELETE') {
-        db.garments.splice(idx, 1);
-        return jsonResp({ ok: true });
-      }
-      if (action === 'wear' && method === 'POST') {
-        db.garments[idx].wear_count = (db.garments[idx].wear_count || 0) + 1;
-        db.wear_logs.unshift({
-          id: Date.now(),
-          wear_date: new Date().toISOString().slice(0, 10),
-          garment_name: db.garments[idx].name,
-          outfit_name: '',
-          weather: '晴 22°C',
-          note: '在线演示打卡',
-        });
-        return jsonResp(db.garments[idx]);
-      }
-      if (action === 'upgrade-3d') {
-        return jsonResp({ message: '演示版已内置高清 3D 模型；本地部署后端可接 Tripo3D / 混元 3D' });
-      }
-    }
-    if (pathOnly === '/api/outfits/random' && method === 'POST') {
-      const pick = (cats) => {
-        const pool = db.garments.filter(g => cats.includes(g.category));
-        return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
-      };
-      const chosen = [pick(['top', 'outer']), pick(['bottom']), pick(['shoes']), pick(['bag'])].filter(Boolean);
-      const items = chosen.map((g, i) => ({
-        garment_id: g.id, name: g.name, cutout_url: g.cutout_url,
-        x: [145, 145, 220, 70][i] || 145, y: [110, 260, 355, 210][i] || 180, scale: 1, rotate: 0, z: i + 1,
-      }));
-      return jsonResp({ items });
-    }
-    if (pathOnly === '/api/outfits' && method === 'GET') {
-      return jsonResp({ items: db.outfits });
-    }
-    if (pathOnly === '/api/outfits' && method === 'POST') {
-      const body = JSON.parse(init.body || '{}');
-      const created = { id: Date.now(), name: body.name || '在线搭配', occasion: body.occasion || '日常', items: body.items || [], wear_count: 0 };
-      db.outfits.unshift(created);
-      return jsonResp(created);
-    }
-    if (pathOnly === '/api/wear-logs' && method === 'GET') {
-      return jsonResp({ items: db.wear_logs });
-    }
-    if (pathOnly === '/api/wear-logs' && method === 'POST') {
-      const body = JSON.parse(init.body || '{}');
-      const log = { id: Date.now(), ...body };
-      db.wear_logs.unshift(log);
-      return jsonResp(log);
-    }
-    return jsonResp({ ok: true });
-  };
-})();
-</script>
-
-<script>
-const state = {
+const STATE = {
   meta: null,
   garments: [],
   outfits: [],
   wearLogs: [],
-  filterCat: 'all',
-  filterSeason: '全部',
-  currentDetail: null,
-  canvasBg: 'studio-warm',
-  canvasItems: [],
-  selectedIdx: -1,
+  activeTab: 'wardrobe',
+  shelfCat: 'all',
+  quickItem: null,
+  detailItem: null,
+  detailMode: 'flat',
+  studioMode: 'model',
+  studioWorn: [],
+  flatlayItems: [],
   autoSpin: true,
+  closetStyle: 'bear',
 };
 
-const u = (p) => (p || '');
+const TAB_TITLES = { wardrobe: '衣柜', add: '添置新衣', studio: '穿搭', outfits: '穿搭集', settings: '我的' };
 
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.style.display = 'block';
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => { el.style.display = 'none'; }, 2400);
 }
 
-function switchTab(name) {
+function playIntro() {
+  const ov = document.getElementById('introOverlay');
+  const doors = document.getElementById('introDoors');
+  ov.classList.remove('hide');
+  doors.classList.remove('open');
+  setTimeout(() => doors.classList.add('open'), 450);
+  setTimeout(() => ov.classList.add('hide'), 1750);
+}
+function skipIntro() {
+  document.getElementById('introOverlay').classList.add('hide');
+}
+function replayIntro() {
+  switchTab('wardrobe');
+  playIntro();
+}
+
+function switchTab(tab) {
+  closeDetail();
+  STATE.activeTab = tab;
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add('active');
-  if (name === 'studio') renderStudioPicker();
-  if (name === 'outfits') loadOutfitsAndLogs();
+  document.getElementById('pane-' + tab).classList.add('active');
+  document.getElementById('navTitle').textContent = TAB_TITLES[tab] || '衣柜';
+  document.querySelectorAll('.wx-tab').forEach(t => {
+    const on = t.dataset.tab === tab;
+    t.classList.toggle('active', on);
+    const img = t.querySelector('img');
+    img.src = on ? img.dataset.on : img.dataset.off;
+  });
+  if (tab === 'studio') renderStudioPicker();
+  if (tab === 'outfits') renderOutfits();
 }
 
-async function initApp() {
-  const meta = await fetch(u('/api/meta')).then(r => r.json());
-  state.meta = meta;
-  document.getElementById('statGarments').textContent = meta.stats.garment_count;
-  document.getElementById('statOutfits').textContent = meta.stats.outfit_count;
-  document.getElementById('statLogs').textContent = meta.stats.wear_log_count;
-
-  // 渲染分类 & 季节筛选
-  const catPills = document.getElementById('categoryPills');
-  catPills.innerHTML = `<button class="pill active" onclick="setCat('all', this)">全部</button>` +
-    meta.categories.map(c => `<button class="pill" onclick="setCat('${c.id}', this)">${c.icon} ${c.label}</button>`).join('');
-
-  const seasonPills = document.getElementById('seasonPills');
-  seasonPills.innerHTML = `<button class="pill active" onclick="setSeason('全部', this)">全部季节</button>` +
-    meta.seasons.map(s => `<button class="pill" onclick="setSeason('${s}', this)">${s}</button>`).join('');
-
-  // 填充下拉框
-  document.getElementById('addCategory').innerHTML = meta.categories.map(c => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join('');
-  document.getElementById('addSeason').innerHTML = meta.seasons.map(s => `<option value="${s}">${s}</option>`).join('');
-  document.getElementById('outfitOccasion').innerHTML = meta.occasions.map(o => `<option value="${o}">${o}</option>`).join('');
-
-  await loadGarments();
+function setWardrobeMode(m) {
+  document.getElementById('wm-closet').classList.toggle('active', m === 'closet');
+  document.getElementById('wm-shelf').classList.toggle('active', m === 'shelf');
+  document.getElementById('closetView').style.display = m === 'closet' ? 'block' : 'none';
+  document.getElementById('shelfView').classList.toggle('show', m === 'shelf');
+  if (m === 'shelf') renderShelf();
 }
 
-function setCat(cat, btn) {
-  state.filterCat = cat;
-  document.querySelectorAll('#categoryPills .pill').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  loadGarments();
-}
-function setSeason(season, btn) {
-  state.filterSeason = season;
-  document.querySelectorAll('#seasonPills .pill').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  loadGarments();
-}
-
-document.getElementById('searchInput').addEventListener('input', () => {
-  clearTimeout(window.__searchTimer);
-  window.__searchTimer = setTimeout(loadGarments, 220);
-});
-
-async function loadGarments() {
-  const kw = document.getElementById('searchInput').value.trim();
-  const qs = new URLSearchParams({ category: state.filterCat, season: state.filterSeason });
-  if (kw) qs.set('keyword', kw);
-  const res = await fetch(u('/api/garments?' + qs.toString())).then(r => r.json());
-  state.garments = res.items || [];
-  renderGarments();
+function renderClosetSlots() {
+  const box = document.getElementById('closetSlots');
+  const byId = Object.fromEntries(STATE.garments.map(g => [g.id, g]));
+  const placements = [
+    { id: 6, style: 'left:34px;top:40px;width:54px;height:54px;' },     // 包包
+    { id: 2, style: 'left:32px;top:172px;width:82px;height:100px;' },   // 风衣
+    { id: 1, style: 'left:124px;top:174px;width:76px;height:94px;' },   // 卫衣
+    { id: 4, style: 'left:212px;top:174px;width:76px;height:94px;' },   // 开衫
+    { id: 3, style: 'left:36px;top:338px;width:62px;height:86px;' },    // 牛仔裤
+    { id: 5, style: 'left:34px;top:486px;width:64px;height:52px;' },    // 德训鞋
+  ];
+  box.innerHTML = placements.map(p => {
+    const g = byId[p.id];
+    if (!g) return '';
+    return `<div class="c-item" style="${p.style}" onclick="openQuickSheet(${g.id})">
+      <img src="${g.cutout_url}" alt="${g.name}" />
+      <div class="c-label">${g.name}</div>
+    </div>`;
+  }).join('');
 }
 
-function renderGarments() {
-  const grid = document.getElementById('garmentGrid');
-  if (!state.garments.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:42px 0;color:#767168;">没有匹配的衣物，去「入库」拍一件吧 📸</div>`;
-    return;
-  }
-  grid.innerHTML = state.garments.map(g => `
+function renderShelf() {
+  const pills = document.getElementById('shelfPills');
+  const cats = [{ id: 'all', label: '全部' }, ...(STATE.meta?.categories || [])];
+  pills.innerHTML = cats.map(c =>
+    `<span class="pill ${STATE.shelfCat === c.id ? 'active' : ''}" onclick="STATE.shelfCat='${c.id}';renderShelf();">${c.label}</span>`
+  ).join('');
+  const kw = (document.getElementById('shelfKw').value || '').trim().toLowerCase();
+  const list = STATE.garments.filter(g => {
+    if (STATE.shelfCat !== 'all' && g.category !== STATE.shelfCat) return false;
+    if (kw && !(g.name + g.brand + g.tags).toLowerCase().includes(kw)) return false;
+    return true;
+  });
+  document.getElementById('shelfGrid').innerHTML = list.map(g => `
     <div class="g-card" onclick="openDetail(${g.id})">
       <div class="g-thumb">
-        <span class="tag-3d">3D</span>
-        <span class="fav-dot">${g.is_favorite ? '★' : ''}</span>
-        <img src="${u(g.cutout_url)}" alt="${g.name}" loading="lazy" />
+        <img src="${g.cutout_url}" alt="${g.name}" />
+        <span class="g-badge">3D</span>
       </div>
       <div class="g-meta">
-        <div class="g-title">${g.name}</div>
-        <div class="g-sub">
-          <span class="color-chip"><span class="color-dot" style="background:${g.color_hex}"></span>${g.color_name}</span>
-          <span>穿 ${g.wear_count} 次</span>
-        </div>
+        <div class="g-name">${g.name}</div>
+        <div class="g-sub">${g.brand || g.season} · 已穿 ${g.wear_count} 次</div>
       </div>
     </div>
   `).join('');
 }
 
-// ======================= 拍照入库 =======================
-document.getElementById('fileInput').addEventListener('change', e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const img = document.getElementById('uploadPreview');
-  img.src = URL.createObjectURL(file);
-  img.style.display = 'block';
-  document.getElementById('uploadPlaceholder').style.display = 'none';
-});
-
-async function handleUpload() {
-  const fileInput = document.getElementById('fileInput');
-  if (!fileInput.files.length) { showToast('请先拍一张或选一张衣服照片'); return; }
-  const btn = document.getElementById('btnUpload');
-  btn.disabled = true;
-  btn.textContent = '⏳ 正在抠图并构建 3D 模型...';
-  try {
-    const fd = new FormData();
-    fd.append('file', fileInput.files[0]);
-    fd.append('name', document.getElementById('addName').value);
-    fd.append('category', document.getElementById('addCategory').value);
-    fd.append('season', document.getElementById('addSeason').value);
-    fd.append('brand', document.getElementById('addBrand').value);
-    fd.append('tags', document.getElementById('addTags').value);
-    const res = await fetch(u('/api/garments/upload'), { method: 'POST', body: fd });
-    if (!res.ok) throw new Error((await res.json()).detail || '上传失败');
-    const created = await res.json();
-    showToast(`🎉 已入库并生成 3D 模型（识别主色：${created.color_name}）`);
-    fileInput.value = '';
-    document.getElementById('uploadPreview').style.display = 'none';
-    document.getElementById('uploadPlaceholder').style.display = 'block';
-    document.getElementById('addName').value = '';
-    document.getElementById('addBrand').value = '';
-    document.getElementById('addTags').value = '';
-    await initApp();
-    switchTab('wardrobe');
-    openDetail(created.id);
-  } catch (err) {
-    showToast(err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '✨ 一键抠图并生成 3D 模型入库';
-  }
+function openQuickSheet(id) {
+  const g = STATE.garments.find(x => x.id === id);
+  if (!g) return;
+  STATE.quickItem = g;
+  document.getElementById('qsImg').src = g.cutout_url;
+  document.getElementById('qsName').textContent = g.name;
+  document.getElementById('qsTags').textContent = `${g.color_name} · ${g.season}`;
+  document.getElementById('qsBrand').textContent = `${g.brand || '精选'} · 已穿 ${g.wear_count} 次`;
+  document.getElementById('quickSheet').classList.add('open');
+}
+function closeQuickSheet() { document.getElementById('quickSheet').classList.remove('open'); }
+function openDetailFromSheet() { const g = STATE.quickItem; closeQuickSheet(); if (g) openDetail(g.id); }
+function sendSheetToStudio() { const g = STATE.quickItem; closeQuickSheet(); if (g) { switchTab('studio'); wearInStudio(g.id); } }
+function wearSheet() {
+  if (!STATE.quickItem) return;
+  STATE.quickItem.wear_count++;
+  closeQuickSheet();
+  showToast(`已打卡：${STATE.quickItem.name}`);
 }
 
-// ======================= 零外部依赖原生 WebGL GLB 3D 查看器 =======================
-const glbViewer = (() => {
-  let gl, prog, mesh = null, raf = 0;
-  let rotY = 0.35, rotX = 0.08, zoom = 2.35;
-  let dragging = false, lastX = 0, lastY = 0;
-
-  const VS = `
-    attribute vec3 aPos;
-    attribute vec3 aNorm;
-    attribute vec2 aUv;
-    uniform mat4 uMvp;
-    uniform mat3 uNormMat;
-    varying vec3 vNorm;
-    varying vec2 vUv;
-    void main() {
-      vNorm = normalize(uNormMat * aNorm);
-      vUv = aUv;
-      gl_Position = uMvp * vec4(aPos, 1.0);
-    }
+/* ---------- 详情页 + 零依赖 WebGL GLB 渲染器 ---------- */
+function openDetail(id) {
+  const g = STATE.garments.find(x => x.id === id);
+  if (!g) return;
+  STATE.detailItem = g;
+  document.getElementById('detailOverlay').classList.add('open');
+  document.getElementById('navBackBtn').style.display = 'flex';
+  document.getElementById('navTitle').textContent = '单品详情';
+  document.getElementById('detailFlatImg').src = g.cutout_url;
+  document.getElementById('detailSpecCard').innerHTML = `
+    <div style="font-size:16px;font-weight:700;">${g.name}</div>
+    <div style="font-size:12px;color:#6b7280;margin-top:2px;">${g.brand || ''}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+      <span class="pill" style="background:#f3f4f6;">${g.color_name}</span>
+      <span class="pill" style="background:#f3f4f6;">${g.season}</span>
+      <span class="pill" style="background:#f3f4f6;">已穿 ${g.wear_count} 次</span>
+    </div>
+    <div style="font-size:11px;color:#9ca3af;margin-top:10px;">${g.notes || '点击上方「3D 视图」可 360° 拖拽旋转真 3D 模型'}</div>
   `;
-  const FS = `
-    precision mediump float;
-    uniform sampler2D uTex;
-    varying vec3 vNorm;
-    varying vec2 vUv;
-    void main() {
-      vec3 n = normalize(vNorm);
-      if (!gl_FrontFacing) n = -n;
-      vec3 keyL = normalize(vec3(0.45, 0.7, 1.0));
-      vec3 fillL = normalize(vec3(-0.7, 0.2, 0.5));
-      vec3 rimL = normalize(vec3(0.0, 0.6, -1.0));
-      float d1 = max(dot(n, keyL), 0.0);
-      float d2 = max(dot(n, fillL), 0.0) * 0.38;
-      float rim = pow(max(dot(n, rimL), 0.0), 2.5) * 0.25;
-      float light = 0.48 + d1 * 0.58 + d2 + rim;
-      vec4 tex = texture2D(uTex, vUv);
-      gl_FragColor = vec4(min(tex.rgb * light, vec3(1.0)), 1.0);
+  setDetailMode('flat');
+}
+function closeDetail() {
+  document.getElementById('detailOverlay').classList.remove('open');
+  document.getElementById('navBackBtn').style.display = 'none';
+  document.getElementById('navTitle').textContent = TAB_TITLES[STATE.activeTab] || '衣柜';
+}
+function setDetailMode(m) {
+  STATE.detailMode = m;
+  document.getElementById('dm-flat').classList.toggle('active', m === 'flat');
+  document.getElementById('dm-3d').classList.toggle('active', m === '3d');
+  document.getElementById('detailFlatImg').style.display = m === 'flat' ? 'block' : 'none';
+  document.getElementById('glCanvas').style.display = m === '3d' ? 'block' : 'none';
+  document.getElementById('xrControls').classList.toggle('show', m === '3d');
+  if (m === '3d' && STATE.detailItem) {
+    loadGLBModel(STATE.detailItem.model_3d_url);
+  }
+}
+function wearDetail() {
+  if (!STATE.detailItem) return;
+  STATE.detailItem.wear_count++;
+  openDetail(STATE.detailItem.id);
+  showToast('已记录今日穿着 +1');
+}
+function sendDetailToStudio() {
+  const g = STATE.detailItem;
+  if (!g) return;
+  switchTab('studio');
+  wearInStudio(g.id);
+}
+
+/* ---------- 轻量 WebGL GLB 3D 查看器 ---------- */
+let glCtx = null, glProg = null, glMesh = null, rotY = 0.2, rotX = 0.08, zoomDist = 2.6;
+function initGL() {
+  if (glCtx) return;
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: true });
+  if (!gl) return;
+  glCtx = gl;
+  const vs = `attribute vec3 aPos,aNorm; attribute vec2 aUv; uniform mat4 uMVP,uM; varying vec3 vN; varying vec2 vUv;
+    void main(){ vN=normalize((uM*vec4(aNorm,0.0)).xyz); vUv=aUv; gl_Position=uMVP*vec4(aPos,1.0); }`;
+  const fs = `precision mediump float; varying vec3 vN; varying vec2 vUv; uniform sampler2D uTex; uniform float uHasTex;
+    void main(){
+      vec3 c = uHasTex > 0.5 ? texture2D(uTex, vUv).rgb : vec3(0.86);
+      float diff = max(dot(normalize(vN), normalize(vec3(0.4,0.8,1.0))), 0.0) * 0.45 + 0.65;
+      gl_FragColor = vec4(c * diff, 1.0);
+    }`;
+  const compile = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
+  glProg = gl.createProgram();
+  gl.attachShader(glProg, compile(gl.VERTEX_SHADER, vs));
+  gl.attachShader(glProg, compile(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(glProg);
+  gl.useProgram(glProg);
+  gl.enable(gl.DEPTH_TEST);
+
+  let drag = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener('pointerup', () => drag = false);
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    rotY += (e.clientX - lx) * 0.012;
+    rotX = Math.max(-0.8, Math.min(0.8, rotX + (e.clientY - ly) * 0.01));
+    lx = e.clientX; ly = e.clientY;
+  });
+
+  (function loop() {
+    requestAnimationFrame(loop);
+    if (STATE.detailMode !== '3d' || !glMesh) return;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== Math.round(rect.width * 2)) {
+      canvas.width = Math.max(2, Math.round(rect.width * 2));
+      canvas.height = Math.max(2, Math.round(rect.height * 2));
     }
-  `;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (STATE.autoSpin && !drag) rotY += 0.015;
 
-  function mat4Mul(a, b) {
-    const out = new Float32Array(16);
-    for (let c = 0; c < 4; c++) {
-      for (let r = 0; r < 4; r++) {
-        out[c*4+r] = a[0*4+r]*b[c*4+0] + a[1*4+r]*b[c*4+1] + a[2*4+r]*b[c*4+2] + a[3*4+r]*b[c*4+3];
-      }
+    const asp = canvas.width / Math.max(1, canvas.height);
+    const f = 1 / Math.tan(Math.PI / 8);
+    const P = [f/asp,0,0,0, 0,f,0,0, 0,0,-1.02,-1, 0,0,-0.2,0];
+    const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+    const M = [cy, sy*sx, sy*cx, 0, 0, cx, -sx, 0, -sy, cy*sx, cy*cx, 0, 0, 0, -zoomDist, 1];
+    const MVP = new Float32Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      let s = 0; for (let k = 0; k < 4; k++) s += P[k*4+r]*M[c*4+k]; MVP[c*4+r] = s;
     }
-    return out;
+    gl.uniformMatrix4fv(gl.getUniformLocation(glProg, 'uMVP'), false, MVP);
+    gl.uniformMatrix4fv(gl.getUniformLocation(glProg, 'uM'), false, new Float32Array(M));
+    gl.bindBuffer(gl.ARRAY_BUFFER, glMesh.vbo);
+    const aPos = gl.getAttribLocation(glProg, 'aPos');
+    gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+    if (glMesh.nbo) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, glMesh.nbo);
+      const aNorm = gl.getAttribLocation(glProg, 'aNorm');
+      gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
+    }
+    if (glMesh.tbo) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, glMesh.tbo);
+      const aUv = gl.getAttribLocation(glProg, 'aUv');
+      gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+    }
+    gl.uniform1f(gl.getUniformLocation(glProg, 'uHasTex'), glMesh.tex ? 1.0 : 0.0);
+    if (glMesh.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, glMesh.tex); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glMesh.ibo);
+    gl.drawElements(glMesh.idxType, glMesh.count, glMesh.idxType, 0);
+  })();
+}
+
+async function loadGLBModel(url) {
+  initGL();
+  if (!glCtx || !url) return;
+  const gl = glCtx;
+  const buf = await fetch(url).then(r => r.arrayBuffer());
+  const dv = new DataView(buf);
+  let off = 12, json = null, bin = null;
+  while (off < buf.byteLength) {
+    const len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true);
+    const slice = buf.slice(off + 8, off + 8 + len);
+    if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(slice));
+    else if (type === 0x004E4942) bin = slice;
+    off += 8 + len;
   }
-  function perspective(fov, aspect, near, far) {
-    const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
-    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
-  }
-  function rotateX(a) { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); }
-  function rotateY(a) { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); }
-  function translate(x,y,z) { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]); }
+  const accData = (idx) => {
+    const a = json.accessors[idx], bv = json.bufferViews[a.bufferView];
+    const start = (bv.byteOffset || 0) + (a.byteOffset || 0);
+    const comps = { SCALAR: 1, VEC2: 2, VEC3: 3 }[a.type];
+    const T = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }[a.componentType];
+    return new T(bin, start, a.count * comps);
+  };
+  const prim = json.meshes[0].primitives[0];
+  const pos = accData(prim.attributes.POSITION);
+  let min = [1e9,1e9,1e9], max = [-1e9,-1e9,-1e9];
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], pos[i+k]); max[k] = Math.max(max[k], pos[i+k]); }
+  const cx = (min[0]+max[0])/2, cy = (min[1]+max[1])/2, cz = (min[2]+max[2])/2;
+  const sc = 1.4 / Math.max(max[0]-min[0], max[1]-min[1], max[2]-min[2], 0.01);
+  const normPos = new Float32Array(pos.length);
+  for (let i = 0; i < pos.length; i += 3) { normPos[i]=(pos[i]-cx)*sc; normPos[i+1]=(pos[i+1]-cy)*sc; normPos[i+2]=(pos[i+2]-cz)*sc; }
 
-  function init() {
-    const canvas = document.getElementById('glbCanvas');
-    gl = canvas.getContext('webgl', { antialias: true, alpha: true });
-    if (!gl) return false;
-    gl.getExtension('OES_element_index_uint');
-
-    const compile = (type, src) => {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      return s;
-    };
-    prog = gl.createProgram();
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
-    gl.linkProgram(prog);
-
-    const onDown = (x, y) => { dragging = true; lastX = x; lastY = y; };
-    const onMove = (x, y) => {
-      if (!dragging) return;
-      rotY += (x - lastX) * 0.012;
-      rotX = Math.max(-1.1, Math.min(1.1, rotX + (y - lastY) * 0.01));
-      lastX = x; lastY = y;
-    };
-    const onUp = () => { dragging = false; };
-    canvas.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
-    window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-    window.addEventListener('mouseup', onUp);
-    canvas.addEventListener('touchstart', e => { if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    canvas.addEventListener('touchmove', e => { if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    canvas.addEventListener('touchend', onUp);
-    canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(1.3, Math.min(4.2, zoom + e.deltaY * 0.002)); }, { passive: false });
-    return true;
-  }
-
-  async function loadGLB(url) {
-    if (!gl && !init()) return;
-    const buf = await fetch(url + '?t=' + Date.now()).then(r => r.arrayBuffer());
-    const dv = new DataView(buf);
-    if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('无效 GLB 文件');
-    const jsonLen = dv.getUint32(12, true);
-    const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jsonLen)));
-    const binOffset = 20 + jsonLen + 8;
-
-    const prim = gltf.meshes[0].primitives[0];
-    const readAccessor = idx => {
-      const acc = gltf.accessors[idx];
-      const bv = gltf.bufferViews[acc.bufferView];
-      const byteStart = binOffset + (bv.byteOffset || 0) + (acc.byteOffset || 0);
-      const compCount = acc.type === 'VEC3' ? 3 : acc.type === 'VEC2' ? 2 : 1;
-      if (acc.componentType === 5126) return new Float32Array(buf, byteStart, acc.count * compCount);
-      if (acc.componentType === 5125) return new Uint32Array(buf, byteStart, acc.count * compCount);
-      return new Uint16Array(buf, byteStart, acc.count * compCount);
-    };
-
-    const pos = readAccessor(prim.attributes.POSITION);
-    const norm = readAccessor(prim.attributes.NORMAL);
-    const uv = readAccessor(prim.attributes.TEXCOORD_0);
-    const idxData = readAccessor(prim.indices);
-
-    // 解析嵌入的 PNG 纹理
-    const imgInfo = gltf.images[0];
-    const imgBv = gltf.bufferViews[imgInfo.bufferView];
-    const imgBlob = new Blob([new Uint8Array(buf, binOffset + (imgBv.byteOffset || 0), imgBv.byteLength)], { type: imgInfo.mimeType || 'image/png' });
-    const imgBitmap = await createImageBitmap(imgBlob);
-
-    const makeBuf = (target, data) => {
-      const b = gl.createBuffer();
-      gl.bindBuffer(target, b);
-      gl.bufferData(target, data, gl.STATIC_DRAW);
-      return b;
-    };
-    const tex = gl.createTexture();
+  const mkBuf = (t, data) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, data, gl.STATIC_DRAW); return b; };
+  const idxArr = accData(prim.indices);
+  let tex = null;
+  if (json.images && json.images[0]) {
+    const imgDef = json.images[0];
+    const bv = json.bufferViews[imgDef.bufferView];
+    const blob = new Blob([new Uint8Array(bin, bv.byteOffset || 0, bv.byteLength)], { type: imgDef.mimeType || 'image/png' });
+    const imgEl = new Image();
+    imgEl.src = URL.createObjectURL(blob);
+    await new Promise(res => { imgEl.onload = res; });
+    tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgBitmap);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-    mesh = {
-      posBuf: makeBuf(gl.ARRAY_BUFFER, pos),
-      normBuf: makeBuf(gl.ARRAY_BUFFER, norm),
-      uvBuf: makeBuf(gl.ARRAY_BUFFER, uv),
-      idxBuf: makeBuf(gl.ELEMENT_ARRAY_BUFFER, idxData),
-      idxType: idxData instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
-      count: idxData.length,
-      tex,
-    };
-    rotY = 0.35; rotX = 0.08; zoom = 2.35;
-    startLoop();
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgEl);
   }
-
-  function startLoop() {
-    cancelAnimationFrame(raf);
-    const canvas = document.getElementById('glbCanvas');
-    const draw = () => {
-      const dpr = window.devicePixelRatio || 1;
-      const w = Math.floor(canvas.clientWidth * dpr), h = Math.floor(canvas.clientHeight * dpr);
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      gl.viewport(0, 0, w, h);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.enable(gl.DEPTH_TEST);
-
-      if (mesh) {
-        if (state.autoSpin && !dragging) rotY += 0.008;
-        gl.useProgram(prog);
-        const model = mat4Mul(rotateX(rotX), rotateY(rotY));
-        const view = translate(0, 0, -zoom);
-        const proj = perspective(Math.PI / 4, w / Math.max(1, h), 0.1, 20);
-        const mvp = mat4Mul(proj, mat4Mul(view, model));
-        const normMat = new Float32Array([
-          model[0], model[1], model[2],
-          model[4], model[5], model[6],
-          model[8], model[9], model[10],
-        ]);
-        gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uMvp'), false, mvp);
-        gl.uniformMatrix3fv(gl.getUniformLocation(prog, 'uNormMat'), false, normMat);
-
-        const bindAttr = (name, buf, size) => {
-          const loc = gl.getAttribLocation(prog, name);
-          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-          gl.enableVertexAttribArray(loc);
-          gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
-        };
-        bindAttr('aPos', mesh.posBuf, 3);
-        bindAttr('aNorm', mesh.normBuf, 3);
-        bindAttr('aUv', mesh.uvBuf, 2);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, mesh.tex);
-        gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
-
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idxBuf);
-        gl.drawElements(gl.TRIANGLES, mesh.count, mesh.idxType, 0);
-      }
-      raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-  }
-
-  function stop() { cancelAnimationFrame(raf); }
-  return { loadGLB, stop };
-})();
-
-async function openDetail(id) {
-  const g = await fetch(u(`/api/garments/${id}`)).then(r => r.json());
-  state.currentDetail = g;
-  document.getElementById('detailTitle').textContent = g.name;
-  document.getElementById('detailInfo').innerHTML = `
-    <div><strong>品类/季节：</strong>${g.category} · ${g.season} &nbsp;&nbsp; <strong>主色：</strong><span class="color-dot" style="background:${g.color_hex}"></span> ${g.color_name}</div>
-    <div><strong>品牌：</strong>${g.brand || '未填写'} &nbsp;&nbsp; <strong>已穿次数：</strong>${g.wear_count} 次</div>
-    <div><strong>3D 引擎：</strong>${g.model_3d_engine} (<a href="${u(g.model_3d_url)}" download style="color:#c28b5a;">下载 .glb 模型</a>)</div>
-    <div><strong>标签：</strong>${g.tags || '暂无'}</div>
-  `;
-  document.getElementById('detailModal').classList.add('open');
-  try {
-    await glbViewer.loadGLB(u(g.model_3d_url));
-  } catch (e) {
-    showToast('3D 模型加载失败：' + e.message);
-  }
+  glMesh = {
+    vbo: mkBuf(gl.ARRAY_BUFFER, normPos),
+    nbo: prim.attributes.NORMAL != null ? mkBuf(gl.ARRAY_BUFFER, accData(prim.attributes.NORMAL)) : null,
+    tbo: prim.attributes.TEXCOORD_0 != null ? mkBuf(gl.ARRAY_BUFFER, accData(prim.attributes.TEXCOORD_0)) : null,
+    ibo: mkBuf(gl.ELEMENT_ARRAY_BUFFER, idxArr),
+    idxType: idxArr instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
+    count: idxArr.length,
+    tex,
+  };
+}
+function setViewAngle(rad) { STATE.autoSpin = false; document.getElementById('spinToggleBtn').classList.remove('active'); rotY = rad; }
+function toggleSpin() { STATE.autoSpin = !STATE.autoSpin; document.getElementById('spinToggleBtn').classList.toggle('active', STATE.autoSpin); }
+function setStageLight(bg, el) {
+  document.getElementById('detailStage').style.background = bg;
+  document.querySelectorAll('.light-dot').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
 }
 
-function closeDetail() {
-  glbViewer.stop();
-  document.getElementById('detailModal').classList.remove('open');
+/* ---------- 穿搭台 ---------- */
+function setStudioMode(m) {
+  STATE.studioMode = m;
+  document.getElementById('sm-model').classList.toggle('active', m === 'model');
+  document.getElementById('sm-flat').classList.toggle('active', m === 'flat');
+  document.getElementById('studioModelImg').style.display = m === 'model' ? 'block' : 'none';
+  document.getElementById('studioFloatSeg').style.display = m === 'model' ? 'flex' : 'none';
+  document.getElementById('studioSceneControls').style.display = m === 'model' ? 'block' : 'none';
+  document.getElementById('studioCanvasLayer').style.display = m === 'flat' ? 'block' : 'none';
+  document.getElementById('studioWornBar').style.display = m === 'model' ? 'flex' : 'none';
 }
-function toggleAutoSpin() { state.autoSpin = !state.autoSpin; showToast(state.autoSpin ? '已开启自动旋转' : '已暂停自动旋转'); }
-
-async function upgrade3D() {
-  if (!state.currentDetail) return;
-  const btn = document.getElementById('btnUpgrade3d');
-  btn.disabled = true; btn.textContent = '⏳ 3D 重建中...';
-  try {
-    const res = await fetch(u(`/api/garments/${state.currentDetail.id}/upgrade-3d`), { method: 'POST' }).then(r => r.json());
-    state.currentDetail = res.garment;
-    showToast(res.message);
-    await glbViewer.loadGLB(u(res.garment.model_3d_url));
-    await loadGarments();
-  } finally {
-    btn.disabled = false; btn.textContent = '✨ 高清 3D 重建';
-  }
+function setGender(g) {
+  document.getElementById('sg-female').classList.toggle('active', g === 'female');
+  document.getElementById('sg-male').classList.toggle('active', g === 'male');
+  document.getElementById('studioModelImg').src = g === 'female' ? './assets/models/pose_crouch_female.jpg' : './assets/models/pose_side_male.jpg';
 }
-
-async function markWorn() {
-  if (!state.currentDetail) return;
-  const g = await fetch(u(`/api/garments/${state.currentDetail.id}/wear`), { method: 'POST' }).then(r => r.json());
-  state.currentDetail = g;
-  showToast(`👕 穿着次数已更新为 ${g.wear_count} 次`);
-  openDetail(g.id);
-  loadGarments();
+function setPose(file, el) {
+  document.getElementById('studioModelImg').src = './assets/models/' + file;
+  el.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
 }
-
-async function deleteCurrentGarment() {
-  if (!state.currentDetail || !confirm('确定从衣柜移除这件单品吗？')) return;
-  await fetch(u(`/api/garments/${state.currentDetail.id}`), { method: 'DELETE' });
-  closeDetail();
-  showToast('已删除');
-  initApp();
+function setScene(cls, el) {
+  const st = document.getElementById('studioStage');
+  st.className = 'studio-stage ' + cls;
+  el.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
 }
-
-function addDetailToStudio() {
-  if (!state.currentDetail) return;
-  const g = state.currentDetail;
-  closeDetail();
-  switchTab('studio');
-  addGarmentToCanvas(g);
-}
-
-// ======================= 自由穿搭画布 =======================
-function setCanvasBg(bg) {
-  state.canvasBg = bg;
-  document.getElementById('studioCanvas').className = 'studio-canvas bg-' + bg;
-}
-
 function renderStudioPicker() {
-  const el = document.getElementById('studioPicker');
-  el.innerHTML = state.garments.map(g => `
-    <div class="picker-item" onclick='addGarmentToCanvas(${JSON.stringify(g).replace(/'/g, "&apos;")})'>
-      <img src="${u(g.cutout_url)}" alt="${g.name}" />
-      <span>${g.name}</span>
+  document.getElementById('studioPicker').innerHTML = STATE.garments.map(g => `
+    <div onclick="wearInStudio(${g.id})" style="flex-shrink:0;width:68px;background:#fff;border-radius:12px;padding:6px;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.04);">
+      <img src="${g.cutout_url}" style="width:48px;height:48px;object-fit:contain;" alt="" />
+      <div style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.name}</div>
     </div>
   `).join('');
 }
-
-function addGarmentToCanvas(g) {
-  const defaults = { top: [42, 28], outer: [64, 34], bottom: [46, 66], dress: [48, 48], shoes: [68, 82], bag: [24, 56], accessory: [26, 22] };
-  const [x, y] = defaults[g.category] || [50, 50];
-  state.canvasItems.push({
-    garment_id: g.id,
-    garment: g,
-    x: x + (Math.random() * 8 - 4),
-    y: y + (Math.random() * 6 - 3),
-    scale: g.category === 'shoes' || g.category === 'bag' ? 0.8 : 1.0,
-    rotation: 0,
-    z_index: state.canvasItems.length + 1,
-  });
-  state.selectedIdx = state.canvasItems.length - 1;
-  renderCanvas();
+function wearInStudio(id) {
+  const g = STATE.garments.find(x => x.id === id);
+  if (!g) return;
+  if (STATE.studioMode === 'model') {
+    if (!STATE.studioWorn.find(x => x.id === id)) STATE.studioWorn.push(g);
+    document.getElementById('studioWornText').textContent = '已选上身：' + STATE.studioWorn.map(x => x.name).join(' + ');
+    showToast(`已加入试穿清单：${g.name}`);
+  } else {
+    STATE.flatlayItems.push({ g, x: 70 + (STATE.flatlayItems.length % 3) * 75, y: 60 + Math.floor(STATE.flatlayItems.length / 3) * 95 });
+    renderFlatlay();
+  }
 }
-
-function renderCanvas() {
-  const box = document.getElementById('studioCanvas');
-  box.querySelectorAll('.canvas-item').forEach(n => n.remove());
-  document.getElementById('canvasEmpty').style.display = state.canvasItems.length ? 'none' : 'flex';
-
-  state.canvasItems.forEach((it, idx) => {
-    const node = document.createElement('div');
-    node.className = 'canvas-item' + (idx === state.selectedIdx ? ' selected' : '');
-    node.style.left = `calc(${it.x}% - 72px)`;
-    node.style.top = `calc(${it.y}% - 72px)`;
-    node.style.zIndex = it.z_index;
-    node.style.transform = `scale(${it.scale}) rotate(${it.rotation}deg)`;
-    node.innerHTML = `<img src="${u(it.garment.cutout_url)}" alt="${it.garment.name}" />`;
-
-    const startDrag = (clientX, clientY) => {
-      state.selectedIdx = idx;
-      renderCanvasControls();
-      box.querySelectorAll('.canvas-item').forEach((n, i) => n.classList.toggle('selected', i === idx));
-      const rect = box.getBoundingClientRect();
-      const startX = clientX, startY = clientY, origX = it.x, origY = it.y;
-      const onMove = (mx, my) => {
-        it.x = Math.max(8, Math.min(92, origX + ((mx - startX) / rect.width) * 100));
-        it.y = Math.max(8, Math.min(92, origY + ((my - startY) / rect.height) * 100));
-        node.style.left = `calc(${it.x}% - 72px)`;
-        node.style.top = `calc(${it.y}% - 72px)`;
-      };
-      const mm = e => onMove(e.clientX, e.clientY);
-      const tm = e => { if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); };
-      const up = () => {
-        window.removeEventListener('mousemove', mm);
-        window.removeEventListener('mouseup', up);
-        window.removeEventListener('touchmove', tm);
-        window.removeEventListener('touchend', up);
-      };
-      window.addEventListener('mousemove', mm);
-      window.addEventListener('mouseup', up);
-      window.addEventListener('touchmove', tm, { passive: true });
-      window.addEventListener('touchend', up);
-    };
-    node.addEventListener('mousedown', e => { e.stopPropagation(); startDrag(e.clientX, e.clientY); });
-    node.addEventListener('touchstart', e => { e.stopPropagation(); if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    box.appendChild(node);
-  });
-  renderCanvasControls();
+function renderFlatlay() {
+  const layer = document.getElementById('studioCanvasLayer');
+  layer.innerHTML = STATE.flatlayItems.map((it, idx) => `
+    <div class="canvas-item" style="left:${it.x}px;top:${it.y}px;" onpointerdown="startDragFlat(event, ${idx})">
+      <img src="${it.g.cutout_url}" alt="" />
+    </div>
+  `).join('');
 }
-
-function renderCanvasControls() {
-  const panel = document.getElementById('studioControls');
-  const it = state.canvasItems[state.selectedIdx];
-  if (!it) { panel.style.display = 'none'; return; }
-  panel.style.display = 'block';
-  document.getElementById('selectedItemName').textContent = `已选：${it.garment.name}`;
-  document.getElementById('scaleSlider').value = it.scale;
-  document.getElementById('scaleVal').textContent = Number(it.scale).toFixed(2) + 'x';
-  document.getElementById('rotSlider').value = it.rotation;
-  document.getElementById('rotVal').textContent = it.rotation + '°';
-}
-
-function updateSelectedTransform() {
-  const it = state.canvasItems[state.selectedIdx];
-  if (!it) return;
-  it.scale = parseFloat(document.getElementById('scaleSlider').value);
-  it.rotation = parseFloat(document.getElementById('rotSlider').value);
-  renderCanvas();
-}
-function bringToFront() {
-  const it = state.canvasItems[state.selectedIdx];
-  if (!it) return;
-  it.z_index = Math.max(...state.canvasItems.map(i => i.z_index)) + 1;
-  renderCanvas();
-}
-function removeSelected() {
-  if (state.selectedIdx < 0) return;
-  state.canvasItems.splice(state.selectedIdx, 1);
-  state.selectedIdx = -1;
-  renderCanvas();
-}
-function clearCanvas() { state.canvasItems = []; state.selectedIdx = -1; renderCanvas(); }
-
-async function randomMix() {
-  const res = await fetch(u('/api/outfits/random'), { method: 'POST' }).then(r => r.json());
-  state.canvasItems = res.items || [];
-  state.selectedIdx = state.canvasItems.length ? 0 : -1;
-  document.getElementById('outfitName').value = res.suggested_name;
-  renderCanvas();
-  showToast('🎲 已为你生成一套灵感穿搭，可自由微调位置');
-}
-
-async function saveOutfit() {
-  if (!state.canvasItems.length) { showToast('画布里还没有衣服哦'); return; }
-  const name = document.getElementById('outfitName').value.trim() || '我的自定义穿搭';
-  const occasion = document.getElementById('outfitOccasion').value;
-  const payload = {
-    name,
-    occasion,
-    season: '四季',
-    bg_style: state.canvasBg,
-    items: state.canvasItems.map(i => ({
-      garment_id: i.garment_id,
-      x: i.x, y: i.y, scale: i.scale, rotation: i.rotation, z_index: i.z_index,
-    })),
+let dragIdx = -1, dStartX = 0, dStartY = 0;
+function startDragFlat(e, idx) {
+  dragIdx = idx; dStartX = e.clientX - STATE.flatlayItems[idx].x; dStartY = e.clientY - STATE.flatlayItems[idx].y;
+  const move = (ev) => {
+    if (dragIdx < 0) return;
+    STATE.flatlayItems[dragIdx].x = ev.clientX - dStartX;
+    STATE.flatlayItems[dragIdx].y = ev.clientY - dStartY;
+    renderFlatlay();
   };
-  const res = await fetch(u('/api/outfits'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) { showToast('保存失败'); return; }
-  showToast('💾 穿搭方案已保存！');
-  document.getElementById('outfitName').value = '';
-  initApp();
+  const up = () => { dragIdx = -1; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+}
+function inspireOutfit() {
+  setStudioMode('flat');
+  const pick = (cat) => STATE.garments.find(g => g.category === cat);
+  STATE.flatlayItems = [
+    { g: pick('top') || STATE.garments[0], x: 110, y: 40 },
+    { g: pick('outer') || STATE.garments[1], x: 205, y: 55 },
+    { g: pick('bottom') || STATE.garments[2], x: 140, y: 150 },
+    { g: pick('shoes') || STATE.garments[4], x: 220, y: 215 },
+  ].filter(x => x.g);
+  renderFlatlay();
+  showToast('已生成一套灵感搭配');
+}
+function clearStudio() {
+  STATE.studioWorn = []; STATE.flatlayItems = [];
+  document.getElementById('studioWornText').textContent = '点击下方单品上身试穿';
+  renderFlatlay();
+}
+function saveCurrentOutfit() {
+  const name = (document.getElementById('outfitTitleInput').value || '').trim() || '在线灵感穿搭';
+  const items = STATE.studioMode === 'flat' && STATE.flatlayItems.length
+    ? STATE.flatlayItems.map(x => ({ name: x.g.name, cutout_url: x.g.cutout_url }))
+    : (STATE.studioWorn.length ? STATE.studioWorn : STATE.garments.slice(0, 3)).map(g => ({ name: g.name, cutout_url: g.cutout_url }));
+  STATE.outfits.unshift({ id: Date.now(), name, occasion: '日常通勤', items, wear_count: 1 });
+  document.getElementById('myOutfitCount').textContent = STATE.outfits.length;
+  document.getElementById('outfitTitleInput').value = '';
+  showToast('已保存到穿搭集');
   switchTab('outfits');
 }
 
-// ======================= 穿搭合集 & 穿衣日历 =======================
-async function loadOutfitsAndLogs() {
-  const [outRes, logRes] = await Promise.all([
-    fetch(u('/api/outfits')).then(r => r.json()),
-    fetch(u('/api/wear-logs')).then(r => r.json()),
-  ]);
-  state.outfits = outRes.items || [];
-  state.wearLogs = logRes.items || [];
-
-  const logEl = document.getElementById('wearLogList');
-  logEl.innerHTML = state.wearLogs.length
-    ? state.wearLogs.map(l => `
-      <div class="outfit-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;">
-        <div>
-          <div style="font-weight:700;font-size:13px;">${l.wear_date} · ${l.outfit ? l.outfit.name : '已删除穿搭'}</div>
-          <div style="font-size:11px;color:#767168;margin-top:3px;">${l.mood || ''} ${l.weather || ''} ${l.note || ''}</div>
-        </div>
-        <span class="badge-3d">OOTD</span>
-      </div>
-    `).join('')
-    : `<div style="font-size:12px;color:#767168;padding:10px 0;">暂无打卡记录，点击下方穿搭的「今日穿这套」即可打卡</div>`;
-
-  const outEl = document.getElementById('outfitList');
-  outEl.innerHTML = state.outfits.map(o => `
-    <div class="outfit-card">
-      <div class="outfit-mini-canvas bg-${o.bg_style || 'studio-warm'}">
-        ${(o.items || []).map(it => `
-          <img src="${u(it.garment.cutout_url)}" style="left:calc(${it.x}% - 41px);top:calc(${it.y}% - 41px);transform:scale(${(it.scale*0.78).toFixed(2)}) rotate(${it.rotation}deg);z-index:${it.z_index};" />
-        `).join('')}
+function renderOutfits() {
+  document.getElementById('outfitsCount').textContent = STATE.outfits.length;
+  document.getElementById('outfitsList').innerHTML = STATE.outfits.map(o => `
+    <div class="card-white" style="margin:0 0 12px;">
+      <div style="background:#f3f4f6;border-radius:12px;padding:12px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        ${(o.items || []).slice(0, 4).map(it => `<img src="${it.cutout_url}" style="width:54px;height:54px;object-fit:contain;" alt="" />`).join('')}
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div style="font-weight:700;font-size:14px;">${o.name}</div>
-          <div style="font-size:11px;color:#767168;margin-top:2px;">${o.occasion} · ${o.items.length} 件单品 · 穿 ${o.wear_count} 次</div>
+          <div style="font-size:14px;font-weight:700;">${o.name}</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:2px;">${(o.items||[]).length} 件单品 · ${o.occasion || '日常'}</div>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-soft btn-sm" onclick="loadOutfitToStudio(${o.id})">编辑</button>
-          <button class="btn btn-warm btn-sm" onclick="logToday(${o.id})">今日穿这套</button>
-        </div>
+        <button class="btn-dark" style="padding:6px 12px;font-size:11px;border-radius:999px;" onclick="o.wear_count++;showToast('今日穿它打卡成功')">今日穿</button>
       </div>
     </div>
   `).join('');
 }
 
-function loadOutfitToStudio(id) {
-  const o = state.outfits.find(x => x.id === id);
-  if (!o) return;
-  state.canvasItems = o.items.map(i => ({ ...i }));
-  state.selectedIdx = -1;
-  setCanvasBg(o.bg_style || 'studio-warm');
-  document.getElementById('outfitName').value = o.name;
-  switchTab('studio');
-  renderCanvas();
+function openDecorSheet() { document.getElementById('decorSheet').classList.add('open'); }
+function closeDecorSheet() { document.getElementById('decorSheet').classList.remove('open'); }
+function applyClosetStyle(key) {
+  const cfg = CLOSET_STYLES[key] || CLOSET_STYLES.bear;
+  STATE.closetStyle = key;
+  document.getElementById('closetInteriorImg').src = cfg.interior;
+  document.getElementById('introInnerImg').src = cfg.interior;
+  document.getElementById('introDoorL').src = cfg.doorL;
+  document.getElementById('introDoorR').src = cfg.doorR;
+  document.getElementById('introHint').textContent = `正在为你推开「${cfg.name}」衣帽间...`;
+  document.getElementById('curClosetLabel').textContent = `${cfg.name} · 随时切换皮肤`;
+  closeDecorSheet();
+  showToast(`已切换为「${cfg.name}」`);
 }
 
-async function logToday(outfitId) {
-  const today = new Date().toISOString().slice(0, 10);
-  await fetch(u('/api/wear-logs'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ wear_date: today, outfit_id: outfitId, mood: '今日 OOTD 已打卡' }),
-  });
-  showToast(`📅 已记录 ${today} 今日穿搭！`);
-  loadOutfitsAndLogs();
-  initApp();
+function previewLocalUpload(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  document.getElementById('addPreviewImg').src = URL.createObjectURL(f);
+  document.getElementById('addPreviewImg').style.display = 'block';
+  document.getElementById('addEmptyHint').style.display = 'none';
+  showToast('已预览本地选图（完整去背与 3D 请启动后端）');
 }
 
-initApp();
+fetch('./data/demo.json').then(r => r.json()).then(d => {
+  STATE.meta = d.meta;
+  STATE.garments = d.garments || [];
+  STATE.outfits = d.outfits || [];
+  STATE.wearLogs = d.wear_logs || [];
+  renderClosetSlots();
+  renderOutfits();
+  playIntro();
+});
 </script>
 </body>
 </html>
