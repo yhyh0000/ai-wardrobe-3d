@@ -281,13 +281,20 @@
   .light-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #d1d5db; cursor: pointer; }
   .light-dot.active { border-color: #111318; transform: scale(1.1); }
 
-  /* 穿搭台（1:1 对齐 shot_studio.png：模特满铺画布） */
+  /* 穿搭台（1:1 对齐小程序：柔光融边底 + 居中 3:4 完整模特） */
   .studio-stage {
-    margin: 0 14px 10px; border-radius: 18px; height: 295px; position: relative; overflow: hidden;
+    margin: 0 14px 10px; border-radius: 18px; height: 326px; position: relative; overflow: hidden;
     background: #d8d5ce; display: flex; align-items: center; justify-content: center;
     box-shadow: 0 4px 14px rgba(0,0,0,0.06);
   }
-  .studio-model-img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
+  .studio-adapt-bg {
+    position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px);
+    object-fit: cover; filter: blur(18px) saturate(1.05); opacity: 0.92; pointer-events: none;
+  }
+  .studio-model-img {
+    position: relative; z-index: 1; height: 100%; width: auto; max-width: 100%;
+    object-fit: contain; display: block;
+  }
   .studio-scene-tint {
     position: absolute; inset: 0; pointer-events: none; transition: background 0.25s ease;
   }
@@ -493,6 +500,7 @@
         </div>
 
         <div id="studioStage" class="studio-stage">
+          <img id="studioAdaptBg" class="studio-adapt-bg" src="./assets/models/pose_crouch_female.jpg" alt="" />
           <img id="studioModelImg" class="studio-model-img" src="./assets/models/pose_crouch_female.jpg" alt="" />
           <div class="studio-scene-tint"></div>
           <div id="studioFloatSeg" class="studio-float-seg">
@@ -1122,6 +1130,7 @@ function setStudioMode(m) {
   document.getElementById('sm-model').classList.toggle('active', m === 'model');
   document.getElementById('sm-flat').classList.toggle('active', m === 'flat');
   document.getElementById('studioModelImg').style.display = m === 'model' ? 'block' : 'none';
+  document.getElementById('studioAdaptBg').style.display = m === 'model' ? 'block' : 'none';
   document.getElementById('studioFloatSeg').style.display = m === 'model' ? 'flex' : 'none';
   document.getElementById('studioSceneControls').style.display = m === 'model' ? 'block' : 'none';
   document.getElementById('studioCanvasLayer').style.display = m === 'flat' ? 'block' : 'none';
@@ -1137,13 +1146,17 @@ function setGender(g) {
 }
 function renderPosePills() {
   const list = POSES[STATE.studioGender] || POSES.female;
-  document.getElementById('studioModelImg').src = './assets/models/' + list[0].file;
+  const src = './assets/models/' + list[0].file;
+  document.getElementById('studioModelImg').src = src;
+  document.getElementById('studioAdaptBg').src = src;
   document.getElementById('posePills').innerHTML = list.map((p, i) =>
     `<span class="pill ${i===0?'active':''}" onclick="setPose('${p.file}', this)">${p.label}</span>`
   ).join('');
 }
 function setPose(file, el) {
-  document.getElementById('studioModelImg').src = './assets/models/' + file;
+  const src = './assets/models/' + file;
+  document.getElementById('studioModelImg').src = src;
+  document.getElementById('studioAdaptBg').src = src;
   el.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
   el.classList.add('active');
 }
