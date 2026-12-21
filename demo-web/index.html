@@ -6,20 +6,20 @@
 <title>3D 智能电子衣柜 · 在线体验版</title>
 <style>
   :root {
-    --bg: #f3f4f6;
+    --bg: #f4f5f7;
     --card: #ffffff;
     --ink: #111318;
     --sub: #6b7280;
     --muted: #9ca3af;
-    --line: #e5e7eb;
-    --soft: #f3f4f6;
+    --line: #eceef2;
     --gold: #c69c6d;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: #eaecf0; color: var(--ink);
+    background: radial-gradient(circle at 20% 10%, #f7f4ee 0%, #e9ecf1 65%, #e2e6ec 100%);
+    color: var(--ink);
   }
   .stage-wrap {
     min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -31,12 +31,13 @@
   }
   .top-web-note a {
     color: #111318; font-weight: 600; text-decoration: none;
-    background: #fff; padding: 4px 10px; border-radius: 999px; border: 1px solid #d1d5db;
+    background: rgba(255,255,255,0.92); padding: 5px 12px; border-radius: 999px;
+    border: 1px solid #d1d5db; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   }
   .phone-shell {
-    width: 390px; max-width: 100%; height: 820px; max-height: calc(100vh - 64px);
-    background: var(--bg); border-radius: 40px; overflow: hidden;
-    box-shadow: 0 24px 60px rgba(17, 19, 24, 0.18), 0 0 0 8px #1a1d24;
+    width: 390px; max-width: 100%; height: 824px; max-height: calc(100vh - 64px);
+    background: var(--bg); border-radius: 42px; overflow: hidden;
+    box-shadow: 0 28px 70px rgba(17, 19, 24, 0.2), 0 0 0 8px #1a1d24;
     position: relative; display: flex; flex-direction: column;
   }
   @media (max-width: 480px) {
@@ -51,18 +52,19 @@
   .wx-nav {
     height: 52px; padding: 10px 14px 6px; background: var(--bg);
     display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
-    position: relative; z-index: 20;
+    position: relative; z-index: 45;
   }
   .wx-nav-left { width: 84px; display: flex; align-items: center; }
   .wx-back-btn {
-    width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.85);
+    width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.92);
     border: 1px solid rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 14px;
+    cursor: pointer; font-size: 18px; line-height: 1; color: #111318;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
   }
   .wx-title { font-size: 16px; font-weight: 600; color: var(--ink); }
   .wx-capsule {
-    width: 84px; height: 30px; border-radius: 999px; background: rgba(255,255,255,0.75);
-    border: 1px solid rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-around;
+    width: 84px; height: 30px; border-radius: 999px; background: rgba(255,255,255,0.82);
+    border: 1px solid rgba(0,0,0,0.09); display: flex; align-items: center; justify-content: space-around;
     padding: 0 8px;
   }
   .wx-dots { display: flex; gap: 3px; align-items: center; }
@@ -75,12 +77,13 @@
   /* 主内容滚动区 */
   .wx-body { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; }
   .wx-body::-webkit-scrollbar { display: none; }
-  .tab-pane { display: none; min-height: 100%; padding-bottom: 16px; }
+  .tab-pane { display: none; min-height: 100%; padding-bottom: 18px; }
   .tab-pane.active { display: block; }
 
-  /* 底部 TabBar（1:1 复刻） */
+  /* 底部 TabBar */
   .wx-tabbar {
-    height: 62px; background: #fff; border-top: 1px solid #eceef2;
+    height: 62px; background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
+    border-top: 1px solid #eceef2;
     display: flex; align-items: center; justify-content: space-around; flex-shrink: 0;
     padding-bottom: env(safe-area-inset-bottom, 4px); z-index: 25;
   }
@@ -91,14 +94,15 @@
   .wx-tab.active { color: #111318; font-weight: 600; }
   .wx-tab img { width: 22px; height: 22px; object-fit: contain; }
 
-  /* 通用组件 */
+  /* 顶部模式栏 */
   .mode-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 14px 10px; }
   .mode-seg {
     background: #fff; border-radius: 999px; padding: 3px; display: inline-flex;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   }
   .mode-opt {
     padding: 5px 14px; border-radius: 999px; font-size: 13px; color: #6b7280; cursor: pointer; font-weight: 500;
+    transition: all 0.16s ease;
   }
   .mode-opt.active { background: #111318; color: #fff; font-weight: 600; }
   .mini-icon-btn {
@@ -106,10 +110,11 @@
     align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer;
   }
 
-  /* 实景 DIY 衣柜 */
+  /* 实景 DIY 衣柜（全部使用百分比坐标，适配任意分辨率） */
   .closet-stage {
-    margin: 0 12px; border-radius: 16px; overflow: hidden; position: relative;
-    aspect-ratio: 356 / 572; background: #e8e5df; box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    margin: 0 12px; border-radius: 18px; overflow: hidden; position: relative;
+    aspect-ratio: 356 / 572; background: #e8e5df;
+    box-shadow: 0 10px 28px rgba(17, 19, 24, 0.1);
   }
   .closet-bg { width: 100%; height: 100%; object-fit: cover; display: block; }
   .closet-pill {
@@ -118,39 +123,45 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.08); white-space: nowrap;
   }
   .closet-add-chip {
-    position: absolute; background: rgba(255,255,255,0.92); padding: 5px 11px; border-radius: 999px;
+    position: absolute; background: rgba(255,255,255,0.92); padding: 4px 10px; border-radius: 999px;
     font-size: 11px; font-weight: 600; color: #374151; box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: pointer;
+    transition: transform 0.15s ease;
   }
+  .closet-add-chip:hover { transform: scale(1.04); }
   .c-item {
     position: absolute; cursor: pointer; transition: transform 0.18s ease;
     display: flex; flex-direction: column; align-items: center;
   }
   .c-item:hover { transform: scale(1.06); }
-  .c-item img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.16)); }
+  .c-item img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.18)); }
   .c-label {
     margin-top: 2px; background: rgba(255,255,255,0.94); padding: 2px 7px; border-radius: 999px;
-    font-size: 9px; font-weight: 600; color: #1f2937; white-space: nowrap; max-width: 96px;
+    font-size: 9px; font-weight: 600; color: #1f2937; white-space: nowrap; max-width: 92px;
     overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
   }
   .c-sticker { position: absolute; pointer-events: none; }
 
   /* 3D 开门动画遮罩 */
   .intro-overlay {
-    position: absolute; inset: 0; background: #f3f4f6; z-index: 60;
+    position: absolute; top: 52px; left: 0; right: 0; bottom: 0;
+    background: var(--bg); z-index: 60;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    transition: opacity 0.45s ease;
+    padding: 12px; transition: opacity 0.45s ease;
   }
   .intro-overlay.hide { opacity: 0; pointer-events: none; }
   .intro-box {
-    width: 310px; height: 495px; position: relative; perspective: 1400px; border-radius: 16px;
+    width: min(306px, 82vw); aspect-ratio: 310 / 495; position: relative;
+    perspective: 1400px; border-radius: 16px;
   }
   .intro-inner {
     position: absolute; inset: 0; border-radius: 16px; overflow: hidden; background: #e8e5df;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.12);
   }
   .intro-inner img.bg { width: 100%; height: 100%; object-fit: cover; }
   .intro-doors { position: absolute; inset: 0; display: flex; perspective: 1400px; }
   .intro-door {
-    width: 50%; height: 100%; position: relative; transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    width: 50%; height: 100%; position: relative;
+    transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
     backface-visibility: hidden; transform-style: preserve-3d;
   }
   .intro-door.left { transform-origin: left center; }
@@ -158,44 +169,46 @@
   .intro-doors.open .intro-door.left { transform: rotateY(-104deg); }
   .intro-doors.open .intro-door.right { transform: rotateY(104deg); }
   .intro-door img.door-bg { width: 100%; height: 100%; object-fit: fill; display: block; border-radius: 4px; }
-  .intro-hint { margin-top: 16px; font-size: 12px; color: #6b7280; }
+  .intro-door img.door-stk { position: absolute; pointer-events: none; }
+  .intro-hint { margin-top: 14px; font-size: 12px; color: #6b7280; }
 
   /* 货架模式 */
   .shelf-wrap { padding: 0 14px; display: none; }
   .shelf-wrap.show { display: block; }
   .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
   .search-ipt {
-    flex: 1; background: #fff; border: none; border-radius: 999px; padding: 8px 14px; font-size: 13px;
+    flex: 1; background: #fff; border: none; border-radius: 999px; padding: 9px 14px; font-size: 13px;
     outline: none; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
   }
   .pills-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; }
   .pills-row::-webkit-scrollbar { display: none; }
   .pill {
     padding: 5px 12px; border-radius: 999px; background: #fff; color: #6b7280; font-size: 12px;
-    white-space: nowrap; cursor: pointer; border: none;
+    white-space: nowrap; cursor: pointer; border: none; transition: all 0.15s ease;
   }
   .pill.active { background: #111318; color: #fff; font-weight: 600; }
   .shelf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .g-card {
     background: #fff; border-radius: 16px; overflow: hidden; cursor: pointer;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04); transition: transform 0.15s ease;
   }
+  .g-card:hover { transform: translateY(-2px); }
   .g-thumb {
     aspect-ratio: 1/1; background: #f8f9fa; position: relative; display: flex; align-items: center; justify-content: center;
     padding: 12px;
   }
   .g-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
   .g-badge {
-    position: absolute; top: 8px; right: 8px; background: rgba(17,19,24,0.8); color: #fff;
-    font-size: 9px; padding: 2px 6px; border-radius: 999px; font-weight: 600;
+    position: absolute; top: 8px; right: 8px; background: rgba(17,19,24,0.82); color: #fff;
+    font-size: 9px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
   }
   .g-meta { padding: 8px 10px 10px; }
   .g-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .g-sub { font-size: 11px; color: #9ca3af; margin-top: 2px; }
 
-  /* 快捷抽屉 & 装扮抽屉 */
+  /* 抽屉 */
   .sheet-mask {
-    position: absolute; inset: 0; background: rgba(0,0,0,0.36); z-index: 50;
+    position: absolute; inset: 0; background: rgba(0,0,0,0.38); z-index: 55;
     display: none; align-items: flex-end;
   }
   .sheet-mask.open { display: flex; }
@@ -203,7 +216,7 @@
     width: 100%; background: #fff; border-radius: 22px 22px 0 0; padding: 12px 16px 22px;
     animation: slideUp 0.2s ease;
   }
-  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   .sheet-bar { width: 38px; height: 4px; border-radius: 999px; background: #d1d5db; margin: 0 auto 12px; }
   .btn-dark {
     background: #111318; color: #fff; border: none; border-radius: 12px; padding: 10px 14px;
@@ -214,12 +227,14 @@
     font-size: 13px; font-weight: 600; cursor: pointer;
   }
 
-  /* 详情页叠加层（含真 3D WebGL） */
+  /* 详情页（放在 wx-nav 下方，保留返回按钮） */
   .detail-overlay {
-    position: absolute; inset: 0; background: var(--bg); z-index: 40; display: none; flex-direction: column;
+    position: absolute; top: 52px; left: 0; right: 0; bottom: 0;
+    background: var(--bg); z-index: 40; display: none; flex-direction: column;
   }
   .detail-overlay.open { display: flex; }
-  .detail-scroll { flex: 1; overflow-y: auto; padding: 0 14px 20px; }
+  .detail-scroll { flex: 1; overflow-y: auto; padding: 4px 14px 24px; }
+  .detail-scroll::-webkit-scrollbar { display: none; }
   .detail-mode-bar {
     display: grid; grid-template-columns: 1fr 1fr; background: #e5e7eb; border-radius: 12px; padding: 3px;
     margin-bottom: 12px;
@@ -230,18 +245,22 @@
   }
   .detail-mode-btn.active { background: #fff; color: #111318; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
   .detail-stage {
-    background: #fff; border-radius: 18px; height: 320px; position: relative; overflow: hidden;
+    background: #fff; border-radius: 18px; height: 300px; position: relative; overflow: hidden;
     display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04); transition: background 0.2s ease;
   }
   .detail-stage img { max-width: 78%; max-height: 82%; object-fit: contain; }
   #glCanvas { width: 100%; height: 100%; display: none; cursor: grab; touch-action: none; }
+  .gl-loading {
+    position: absolute; font-size: 12px; color: #6b7280; background: rgba(255,255,255,0.88);
+    padding: 6px 12px; border-radius: 999px; display: none;
+  }
   .xr-controls { display: none; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .xr-controls.show { display: flex; }
   .xr-btns { display: flex; gap: 6px; }
   .xr-btn {
     padding: 5px 11px; border-radius: 999px; background: #fff; border: 1px solid #e5e7eb;
-    font-size: 11px; font-weight: 600; cursor: pointer;
+    font-size: 11px; font-weight: 600; cursor: pointer; color: #374151;
   }
   .xr-btn.active { background: #111318; color: #fff; border-color: #111318; }
   .light-dots { display: flex; gap: 6px; align-items: center; }
@@ -250,17 +269,22 @@
 
   /* 穿搭台 */
   .studio-stage {
-    margin: 0 14px 10px; border-radius: 18px; height: 320px; position: relative; overflow: hidden;
-    background: #e9e6df; display: flex; align-items: center; justify-content: center;
+    margin: 0 14px 10px; border-radius: 18px; height: 300px; position: relative; overflow: hidden;
+    background: #ece9e2; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.05); transition: background 0.25s ease;
   }
-  .studio-stage.scene-cafe { background: linear-gradient(135deg, #d8c7b4, #efe7dc); }
-  .studio-stage.scene-beach { background: linear-gradient(135deg, #f3d5b5, #b9d6ea); }
-  .studio-stage.scene-living { background: linear-gradient(135deg, #f2ece1, #e3dcd0); }
+  .studio-stage.scene-cafe { background: linear-gradient(135deg, #cbb39a, #efe5d8); }
+  .studio-stage.scene-beach { background: linear-gradient(135deg, #f3cfa6, #a9cbe4); }
+  .studio-stage.scene-living { background: linear-gradient(135deg, #efe7da, #dcd4c6); }
   .studio-stage.scene-night { background: linear-gradient(135deg, #1b1f32, #372948); }
-  .studio-model-img { width: 100%; height: 100%; object-fit: cover; }
+  .studio-model-frame {
+    height: 90%; aspect-ratio: 3/4; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12); background: #fff;
+  }
+  .studio-model-img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .studio-float-seg {
     position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.92);
-    border-radius: 999px; padding: 3px; display: flex; gap: 2px;
+    border-radius: 999px; padding: 3px; display: flex; gap: 2px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
   }
   .studio-float-opt {
     padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer; color: #4b5563;
@@ -268,29 +292,31 @@
   .studio-float-opt.active { background: #111318; color: #fff; }
   .studio-worn-badge {
     position: absolute; bottom: 10px; left: 10px; right: 10px;
-    background: rgba(17,19,24,0.78); color: #fff; border-radius: 12px; padding: 6px 10px;
+    background: rgba(17,19,24,0.8); backdrop-filter: blur(6px); color: #fff; border-radius: 12px; padding: 6px 10px;
     font-size: 11px; display: flex; align-items: center; justify-content: space-between;
   }
-  .canvas-item { position: absolute; width: 96px; height: 96px; cursor: grab; user-select: none; touch-action: none; }
+  .canvas-item { position: absolute; width: 92px; height: 92px; cursor: grab; user-select: none; touch-action: none; }
   .canvas-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.18)); }
 
-  /* 穿搭集 & 我的 */
+  /* 卡片与我的 */
   .card-white { background: #fff; border-radius: 16px; padding: 12px 14px; margin: 0 14px 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
   .profile-dark {
     margin: 4px 14px 12px; border-radius: 18px; padding: 16px;
-    background: linear-gradient(135deg, #23262f, #14161c); color: #fff;
+    background: linear-gradient(135deg, #252833, #13151b); color: #fff;
+    box-shadow: 0 10px 24px rgba(17,19,24,0.14);
   }
   .toast {
-    position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
-    background: rgba(17,19,24,0.9); color: #fff; padding: 8px 16px; border-radius: 999px;
-    font-size: 12px; z-index: 90; display: none; white-space: nowrap;
+    position: absolute; top: 62px; left: 50%; transform: translateX(-50%);
+    background: rgba(17,19,24,0.92); color: #fff; padding: 8px 16px; border-radius: 999px;
+    font-size: 12px; z-index: 90; display: none; white-space: nowrap; max-width: 90%;
+    overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
   }
 </style>
 </head>
 <body>
 <div class="stage-wrap">
   <div class="top-web-note">
-    <span>✨ GitHub Pages 小程序 1:1 交互体验版（内置示范数据，支持 3D 旋转与穿搭台）</span>
+    <span>✨ 小程序 1:1 交互体验版（内置示范数据，支持 3D 旋转与穿搭台）</span>
     <a href="https://github.com/yhyh0000/ai-wardrobe-3d" target="_blank">GitHub 源码 & 一键部署 ↗</a>
   </div>
 
@@ -319,17 +345,17 @@
         <div id="introDoors" class="intro-doors">
           <div class="intro-door left">
             <img id="introDoorL" class="door-bg" src="./assets/closets/cartoon_bear_door_l.jpg" alt="" />
-            <img src="./assets/stickers/tag_vip.svg" style="position:absolute;left:22%;top:28%;width:58px;" alt="" />
-            <img src="./assets/stickers/sparkle.svg" style="position:absolute;left:64%;top:18%;width:32px;" alt="" />
+            <img class="door-stk" src="./assets/stickers/tag_vip.svg" style="left:22%;top:28%;width:58px;" alt="" />
+            <img class="door-stk" src="./assets/stickers/sparkle.svg" style="left:64%;top:18%;width:32px;" alt="" />
           </div>
           <div class="intro-door right">
             <img id="introDoorR" class="door-bg" src="./assets/closets/cartoon_bear_door_r.jpg" alt="" />
-            <img src="./assets/stickers/ootd.svg" style="position:absolute;left:24%;top:35%;width:56px;" alt="" />
-            <img src="./assets/stickers/cat.svg" style="position:absolute;left:42%;top:72%;width:32px;" alt="" />
+            <img class="door-stk" src="./assets/stickers/ootd.svg" style="left:24%;top:35%;width:56px;" alt="" />
+            <img class="door-stk" src="./assets/stickers/cat.svg" style="left:42%;top:72%;width:32px;" alt="" />
           </div>
         </div>
       </div>
-      <div id="introHint" class="intro-hint">正在为你推开「奶呼呼小熊」衣帽间...</div>
+      <div id="introHint" class="intro-hint">正在为你推开「奶呼呼小熊」衣帽间...（轻点跳过）</div>
     </div>
 
     <!-- 主体页面区 -->
@@ -341,23 +367,23 @@
             <div id="wm-closet" class="mode-opt active" onclick="setWardrobeMode('closet')">衣柜</div>
             <div id="wm-shelf" class="mode-opt" onclick="setWardrobeMode('shelf')">货架</div>
           </div>
-          <div class="mini-icon-btn" onclick="setWardrobeMode('shelf'); document.getElementById('shelfKw').focus();">
+          <div class="mini-icon-btn" onclick="setWardrobeMode('shelf'); setTimeout(()=>document.getElementById('shelfKw').focus(), 50);">
             <img src="./assets/icons/search.svg" style="width:15px;height:15px;" alt="" />
           </div>
         </div>
 
-        <!-- 实景 DIY 衣柜 -->
+        <!-- 实景 DIY 衣柜（全百分比定位） -->
         <div id="closetView">
           <div class="closet-stage">
             <img id="closetInteriorImg" class="closet-bg" src="./assets/closets/cartoon_bear_interior.jpg" alt="" />
-            <div class="closet-pill" style="left:14px;top:14px;">顶层展格 · 包配</div>
-            <div class="closet-add-chip" style="left:116px;top:52px;" onclick="switchTab('add')">+ 放包配</div>
-            <div class="closet-add-chip" style="right:14px;top:210px;" onclick="switchTab('add')">+ 挂新衣</div>
-            <div class="closet-add-chip" style="left:114px;top:372px;" onclick="switchTab('add')">+ 挂下装</div>
-            <div class="closet-add-chip" style="left:114px;top:492px;" onclick="switchTab('add')">+ 拍新鞋</div>
+            <div class="closet-pill" style="left:4%;top:2.5%;">顶层展格 · 包配</div>
+            <div class="closet-add-chip" style="left:33%;top:9.5%;" onclick="switchTab('add')">+ 放包配</div>
+            <div class="closet-add-chip" style="right:4%;top:38%;" onclick="switchTab('add')">+ 挂新衣</div>
+            <div class="closet-add-chip" style="left:33%;top:64%;" onclick="switchTab('add')">+ 挂下装</div>
+            <div class="closet-add-chip" style="left:33%;top:86%;" onclick="switchTab('add')">+ 拍新鞋</div>
 
-            <img src="./assets/stickers/plant.svg" class="c-sticker" style="right:22px;top:58px;width:36px;" alt="" />
-            <img src="./assets/stickers/ootd.svg" class="c-sticker" style="right:22px;bottom:112px;width:58px;transform:rotate(-5deg);" alt="" />
+            <img src="./assets/stickers/plant.svg" class="c-sticker" style="right:6%;top:9%;width:10%;" alt="" />
+            <img src="./assets/stickers/ootd.svg" class="c-sticker" style="right:6%;bottom:20%;width:16%;transform:rotate(-5deg);" alt="" />
 
             <div id="closetSlots"></div>
           </div>
@@ -380,9 +406,14 @@
             <span style="font-weight:700;font-size:14px;">选择品类</span>
             <span style="font-size:11px;background:#f3f4f6;padding:4px 10px;border-radius:999px;color:#4b5563;">批量传多张</span>
           </div>
-          <div class="pills-row" style="padding-bottom:0;">
-            <span class="pill active">上衣</span><span class="pill">外套</span><span class="pill">下装</span>
-            <span class="pill">连衣裙</span><span class="pill">鞋子</span><span class="pill">包包</span>
+          <div id="addCatPills" class="pills-row" style="padding-bottom:0;">
+            <span class="pill active" onclick="pickAddCat(this)">上衣</span>
+            <span class="pill" onclick="pickAddCat(this)">外套</span>
+            <span class="pill" onclick="pickAddCat(this)">下装</span>
+            <span class="pill" onclick="pickAddCat(this)">连衣裙</span>
+            <span class="pill" onclick="pickAddCat(this)">鞋子</span>
+            <span class="pill" onclick="pickAddCat(this)">包包</span>
+            <span class="pill" onclick="pickAddCat(this)">配饰</span>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-bottom:12px;">
@@ -396,7 +427,7 @@
             </div>
             <input type="file" accept="image/*" style="display:none;" onchange="previewLocalUpload(this)" />
           </label>
-          <div style="background:#f8f9fa;border:1.5px dashed #e5e7eb;border-radius:16px;height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 10px;">
+          <div onclick="showToast('本地部署后端后可支持补拍背面与双面 3D 建模')" style="background:#f8f9fa;border:1.5px dashed #e5e7eb;border-radius:16px;height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 10px;cursor:pointer;">
             <div style="width:40px;height:40px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">📷</div>
             <div style="font-size:13px;font-weight:600;">补拍背面</div>
             <div style="font-size:10px;color:#9ca3af;margin-top:4px;">补拍后背面 3D 更真实</div>
@@ -428,26 +459,23 @@
         </div>
 
         <div id="studioStage" class="studio-stage">
-          <img id="studioModelImg" class="studio-model-img" src="./assets/models/pose_crouch_female.jpg" alt="" />
+          <div id="studioModelFrame" class="studio-model-frame">
+            <img id="studioModelImg" class="studio-model-img" src="./assets/models/pose_crouch_female.jpg" alt="" />
+          </div>
           <div id="studioFloatSeg" class="studio-float-seg">
             <div id="sg-female" class="studio-float-opt active" onclick="setGender('female')">女模</div>
             <div id="sg-male" class="studio-float-opt" onclick="setGender('male')">男模</div>
           </div>
           <div id="studioCanvasLayer" style="position:absolute;inset:0;display:none;"></div>
           <div id="studioWornBar" class="studio-worn-badge">
-            <span id="studioWornText">点击下方单品上身试穿</span>
+            <span id="studioWornText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">点击下方单品上身试穿</span>
           </div>
         </div>
 
         <div id="studioSceneControls" style="padding:0 14px 8px;">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px;color:#6b7280;">
             <span>姿势</span>
-            <div class="pills-row" style="padding-bottom:0;">
-              <span class="pill active" onclick="setPose('pose_crouch_female.jpg', this)">酷感微蹲</span>
-              <span class="pill" onclick="setPose('pose_mirror_female.jpg', this)">对镜拍</span>
-              <span class="pill" onclick="setPose('pose_walk_female.jpg', this)">出街漫步</span>
-              <span class="pill" onclick="setPose('faceless_female.jpg', this)">标准站姿</span>
-            </div>
+            <div id="posePills" class="pills-row" style="padding-bottom:0;"></div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#6b7280;">
             <span>背景</span>
@@ -473,7 +501,7 @@
         <div style="font-weight:700;font-size:14px;margin-bottom:8px;">最近穿搭</div>
         <div class="card-white" style="margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <div id="latestOotdTitle" style="font-weight:700;font-size:14px;">2026-12-21 · 秋日松弛风衣通勤</div>
+            <div style="font-weight:700;font-size:14px;">2026-12-21 · 秋日松弛风衣通勤</div>
             <div style="font-size:11px;color:#9ca3af;margin-top:3px;">多云 20°C 试穿风衣叠穿</div>
           </div>
           <span style="background:#111318;color:#fff;font-size:10px;padding:3px 9px;border-radius:999px;font-weight:700;">OOTD</span>
@@ -534,7 +562,7 @@
       </div>
     </div>
 
-    <!-- 单品详情页叠加层（含真 3D WebGL 旋转） -->
+    <!-- 单品详情页（位于 wx-nav 下方，可点左上角 ‹ 返回） -->
     <div id="detailOverlay" class="detail-overlay">
       <div class="detail-scroll">
         <div class="detail-mode-bar">
@@ -544,6 +572,7 @@
         <div id="detailStage" class="detail-stage">
           <img id="detailFlatImg" src="" alt="" />
           <canvas id="glCanvas"></canvas>
+          <div id="glLoading" class="gl-loading">正在载入 3D 模型...</div>
         </div>
         <div id="xrControls" class="xr-controls">
           <div class="xr-btns">
@@ -635,6 +664,19 @@ const CLOSET_STYLES = {
   blush: { name: '奶油法式', interior: './assets/closets/blush_atelier_interior.jpg', doorL: './assets/closets/blush_atelier_door_l.jpg', doorR: './assets/closets/blush_atelier_door_r.jpg' },
 };
 
+const POSES = {
+  female: [
+    { label: '酷感微蹲', file: 'pose_crouch_female.jpg' },
+    { label: '对镜拍', file: 'pose_mirror_female.jpg' },
+    { label: '出街漫步', file: 'pose_walk_female.jpg' },
+    { label: '标准站姿', file: 'faceless_female.jpg' },
+  ],
+  male: [
+    { label: '侧身街拍', file: 'pose_side_male.jpg' },
+    { label: '标准站姿', file: 'faceless_male.jpg' },
+  ],
+};
+
 const STATE = {
   meta: null,
   garments: [],
@@ -646,6 +688,7 @@ const STATE = {
   detailItem: null,
   detailMode: 'flat',
   studioMode: 'model',
+  studioGender: 'female',
   studioWorn: [],
   flatlayItems: [],
   autoSpin: true,
@@ -662,15 +705,18 @@ function showToast(msg) {
   window.__tt = setTimeout(() => { el.style.display = 'none'; }, 2400);
 }
 
+let introT1 = null, introT2 = null;
 function playIntro() {
+  clearTimeout(introT1); clearTimeout(introT2);
   const ov = document.getElementById('introOverlay');
   const doors = document.getElementById('introDoors');
   ov.classList.remove('hide');
   doors.classList.remove('open');
-  setTimeout(() => doors.classList.add('open'), 450);
-  setTimeout(() => ov.classList.add('hide'), 1750);
+  introT1 = setTimeout(() => doors.classList.add('open'), 420);
+  introT2 = setTimeout(() => ov.classList.add('hide'), 1750);
 }
 function skipIntro() {
+  clearTimeout(introT1); clearTimeout(introT2);
   document.getElementById('introOverlay').classList.add('hide');
 }
 function replayIntro() {
@@ -690,7 +736,7 @@ function switchTab(tab) {
     const img = t.querySelector('img');
     img.src = on ? img.dataset.on : img.dataset.off;
   });
-  if (tab === 'studio') renderStudioPicker();
+  if (tab === 'studio') { renderStudioPicker(); renderPosePills(); }
   if (tab === 'outfits') renderOutfits();
 }
 
@@ -705,13 +751,14 @@ function setWardrobeMode(m) {
 function renderClosetSlots() {
   const box = document.getElementById('closetSlots');
   const byId = Object.fromEntries(STATE.garments.map(g => [g.id, g]));
+  // 全部使用百分比坐标，完美适配不同手机宽度
   const placements = [
-    { id: 6, style: 'left:34px;top:40px;width:54px;height:54px;' },     // 包包
-    { id: 2, style: 'left:32px;top:172px;width:82px;height:100px;' },   // 风衣
-    { id: 1, style: 'left:124px;top:174px;width:76px;height:94px;' },   // 卫衣
-    { id: 4, style: 'left:212px;top:174px;width:76px;height:94px;' },   // 开衫
-    { id: 3, style: 'left:36px;top:338px;width:62px;height:86px;' },    // 牛仔裤
-    { id: 5, style: 'left:34px;top:486px;width:64px;height:52px;' },    // 德训鞋
+    { id: 6, style: 'left:8%;top:7.2%;width:15%;height:10%;' },      // 包包
+    { id: 2, style: 'left:7%;top:30%;width:22%;height:17%;' },       // 风衣
+    { id: 1, style: 'left:33%;top:30.5%;width:21%;height:16%;' },    // 卫衣
+    { id: 4, style: 'left:58%;top:30.5%;width:21%;height:16%;' },    // 开衫
+    { id: 3, style: 'left:9%;top:58.5%;width:17%;height:15%;' },     // 牛仔裤
+    { id: 5, style: 'left:8%;top:84.5%;width:18%;height:9.5%;' },    // 德训鞋
   ];
   box.innerHTML = placements.map(p => {
     const g = byId[p.id];
@@ -749,6 +796,11 @@ function renderShelf() {
   `).join('');
 }
 
+function pickAddCat(el) {
+  document.querySelectorAll('#addCatPills .pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
 function openQuickSheet(id) {
   const g = STATE.garments.find(x => x.id === id);
   if (!g) return;
@@ -765,6 +817,8 @@ function sendSheetToStudio() { const g = STATE.quickItem; closeQuickSheet(); if 
 function wearSheet() {
   if (!STATE.quickItem) return;
   STATE.quickItem.wear_count++;
+  const logEl = document.getElementById('myLogCount');
+  logEl.textContent = Number(logEl.textContent) + 1;
   closeQuickSheet();
   showToast(`已打卡：${STATE.quickItem.name}`);
 }
@@ -809,7 +863,11 @@ function setDetailMode(m) {
 function wearDetail() {
   if (!STATE.detailItem) return;
   STATE.detailItem.wear_count++;
+  const logEl = document.getElementById('myLogCount');
+  logEl.textContent = Number(logEl.textContent) + 1;
+  const keepMode = STATE.detailMode;
   openDetail(STATE.detailItem.id);
+  if (keepMode === '3d') setDetailMode('3d');
   showToast('已记录今日穿着 +1');
 }
 function sendDetailToStudio() {
@@ -857,9 +915,9 @@ function initGL() {
     requestAnimationFrame(loop);
     if (STATE.detailMode !== '3d' || !glMesh) return;
     const rect = canvas.getBoundingClientRect();
-    if (canvas.width !== Math.round(rect.width * 2)) {
-      canvas.width = Math.max(2, Math.round(rect.width * 2));
-      canvas.height = Math.max(2, Math.round(rect.height * 2));
+    const tw = Math.max(2, Math.round(rect.width * 2)), th = Math.max(2, Math.round(rect.height * 2));
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw; canvas.height = th;
     }
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
@@ -893,66 +951,72 @@ function initGL() {
     gl.uniform1f(gl.getUniformLocation(glProg, 'uHasTex'), glMesh.tex ? 1.0 : 0.0);
     if (glMesh.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, glMesh.tex); }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glMesh.ibo);
-    gl.drawElements(glMesh.idxType, glMesh.count, glMesh.idxType, 0);
+    gl.drawElements(gl.TRIANGLES, glMesh.count, glMesh.idxType, 0);
   })();
 }
 
 async function loadGLBModel(url) {
   initGL();
   if (!glCtx || !url) return;
-  const gl = glCtx;
-  const buf = await fetch(url).then(r => r.arrayBuffer());
-  const dv = new DataView(buf);
-  let off = 12, json = null, bin = null;
-  while (off < buf.byteLength) {
-    const len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true);
-    const slice = buf.slice(off + 8, off + 8 + len);
-    if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(slice));
-    else if (type === 0x004E4942) bin = slice;
-    off += 8 + len;
-  }
-  const accData = (idx) => {
-    const a = json.accessors[idx], bv = json.bufferViews[a.bufferView];
-    const start = (bv.byteOffset || 0) + (a.byteOffset || 0);
-    const comps = { SCALAR: 1, VEC2: 2, VEC3: 3 }[a.type];
-    const T = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }[a.componentType];
-    return new T(bin, start, a.count * comps);
-  };
-  const prim = json.meshes[0].primitives[0];
-  const pos = accData(prim.attributes.POSITION);
-  let min = [1e9,1e9,1e9], max = [-1e9,-1e9,-1e9];
-  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], pos[i+k]); max[k] = Math.max(max[k], pos[i+k]); }
-  const cx = (min[0]+max[0])/2, cy = (min[1]+max[1])/2, cz = (min[2]+max[2])/2;
-  const sc = 1.4 / Math.max(max[0]-min[0], max[1]-min[1], max[2]-min[2], 0.01);
-  const normPos = new Float32Array(pos.length);
-  for (let i = 0; i < pos.length; i += 3) { normPos[i]=(pos[i]-cx)*sc; normPos[i+1]=(pos[i+1]-cy)*sc; normPos[i+2]=(pos[i+2]-cz)*sc; }
+  const loadingEl = document.getElementById('glLoading');
+  loadingEl.style.display = 'block';
+  try {
+    const gl = glCtx;
+    const buf = await fetch(url).then(r => r.arrayBuffer());
+    const dv = new DataView(buf);
+    let off = 12, json = null, bin = null;
+    while (off < buf.byteLength) {
+      const len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true);
+      const slice = buf.slice(off + 8, off + 8 + len);
+      if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(slice));
+      else if (type === 0x004E4942) bin = slice;
+      off += 8 + len;
+    }
+    const accData = (idx) => {
+      const a = json.accessors[idx], bv = json.bufferViews[a.bufferView];
+      const start = (bv.byteOffset || 0) + (a.byteOffset || 0);
+      const comps = { SCALAR: 1, VEC2: 2, VEC3: 3 }[a.type];
+      const T = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }[a.componentType];
+      return new T(bin, start, a.count * comps);
+    };
+    const prim = json.meshes[0].primitives[0];
+    const pos = accData(prim.attributes.POSITION);
+    let min = [1e9,1e9,1e9], max = [-1e9,-1e9,-1e9];
+    for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], pos[i+k]); max[k] = Math.max(max[k], pos[i+k]); }
+    const cx = (min[0]+max[0])/2, cy = (min[1]+max[1])/2, cz = (min[2]+max[2])/2;
+    const sc = 1.4 / Math.max(max[0]-min[0], max[1]-min[1], max[2]-min[2], 0.01);
+    const normPos = new Float32Array(pos.length);
+    for (let i = 0; i < pos.length; i += 3) { normPos[i]=(pos[i]-cx)*sc; normPos[i+1]=(pos[i+1]-cy)*sc; normPos[i+2]=(pos[i+2]-cz)*sc; }
 
-  const mkBuf = (t, data) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, data, gl.STATIC_DRAW); return b; };
-  const idxArr = accData(prim.indices);
-  let tex = null;
-  if (json.images && json.images[0]) {
-    const imgDef = json.images[0];
-    const bv = json.bufferViews[imgDef.bufferView];
-    const blob = new Blob([new Uint8Array(bin, bv.byteOffset || 0, bv.byteLength)], { type: imgDef.mimeType || 'image/png' });
-    const imgEl = new Image();
-    imgEl.src = URL.createObjectURL(blob);
-    await new Promise(res => { imgEl.onload = res; });
-    tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgEl);
+    const mkBuf = (t, data) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, data, gl.STATIC_DRAW); return b; };
+    const idxArr = accData(prim.indices);
+    let tex = null;
+    if (json.images && json.images[0]) {
+      const imgDef = json.images[0];
+      const bv = json.bufferViews[imgDef.bufferView];
+      const blob = new Blob([new Uint8Array(bin, bv.byteOffset || 0, bv.byteLength)], { type: imgDef.mimeType || 'image/png' });
+      const imgEl = new Image();
+      imgEl.src = URL.createObjectURL(blob);
+      await new Promise(res => { imgEl.onload = res; });
+      tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgEl);
+    }
+    glMesh = {
+      vbo: mkBuf(gl.ARRAY_BUFFER, normPos),
+      nbo: prim.attributes.NORMAL != null ? mkBuf(gl.ARRAY_BUFFER, accData(prim.attributes.NORMAL)) : null,
+      tbo: prim.attributes.TEXCOORD_0 != null ? mkBuf(gl.ARRAY_BUFFER, accData(prim.attributes.TEXCOORD_0)) : null,
+      ibo: mkBuf(gl.ELEMENT_ARRAY_BUFFER, idxArr),
+      idxType: idxArr instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
+      count: idxArr.length,
+      tex,
+    };
+  } finally {
+    loadingEl.style.display = 'none';
   }
-  glMesh = {
-    vbo: mkBuf(gl.ARRAY_BUFFER, normPos),
-    nbo: prim.attributes.NORMAL != null ? mkBuf(gl.ARRAY_BUFFER, accData(prim.attributes.NORMAL)) : null,
-    tbo: prim.attributes.TEXCOORD_0 != null ? mkBuf(gl.ARRAY_BUFFER, accData(prim.attributes.TEXCOORD_0)) : null,
-    ibo: mkBuf(gl.ELEMENT_ARRAY_BUFFER, idxArr),
-    idxType: idxArr instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
-    count: idxArr.length,
-    tex,
-  };
 }
 function setViewAngle(rad) { STATE.autoSpin = false; document.getElementById('spinToggleBtn').classList.remove('active'); rotY = rad; }
 function toggleSpin() { STATE.autoSpin = !STATE.autoSpin; document.getElementById('spinToggleBtn').classList.toggle('active', STATE.autoSpin); }
@@ -967,16 +1031,24 @@ function setStudioMode(m) {
   STATE.studioMode = m;
   document.getElementById('sm-model').classList.toggle('active', m === 'model');
   document.getElementById('sm-flat').classList.toggle('active', m === 'flat');
-  document.getElementById('studioModelImg').style.display = m === 'model' ? 'block' : 'none';
+  document.getElementById('studioModelFrame').style.display = m === 'model' ? 'block' : 'none';
   document.getElementById('studioFloatSeg').style.display = m === 'model' ? 'flex' : 'none';
   document.getElementById('studioSceneControls').style.display = m === 'model' ? 'block' : 'none';
   document.getElementById('studioCanvasLayer').style.display = m === 'flat' ? 'block' : 'none';
   document.getElementById('studioWornBar').style.display = m === 'model' ? 'flex' : 'none';
 }
 function setGender(g) {
+  STATE.studioGender = g;
   document.getElementById('sg-female').classList.toggle('active', g === 'female');
   document.getElementById('sg-male').classList.toggle('active', g === 'male');
-  document.getElementById('studioModelImg').src = g === 'female' ? './assets/models/pose_crouch_female.jpg' : './assets/models/pose_side_male.jpg';
+  renderPosePills();
+}
+function renderPosePills() {
+  const list = POSES[STATE.studioGender] || POSES.female;
+  document.getElementById('studioModelImg').src = './assets/models/' + list[0].file;
+  document.getElementById('posePills').innerHTML = list.map((p, i) =>
+    `<span class="pill ${i===0?'active':''}" onclick="setPose('${p.file}', this)">${p.label}</span>`
+  ).join('');
 }
 function setPose(file, el) {
   document.getElementById('studioModelImg').src = './assets/models/' + file;
@@ -984,15 +1056,14 @@ function setPose(file, el) {
   el.classList.add('active');
 }
 function setScene(cls, el) {
-  const st = document.getElementById('studioStage');
-  st.className = 'studio-stage ' + cls;
+  document.getElementById('studioStage').className = 'studio-stage ' + cls;
   el.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
   el.classList.add('active');
 }
 function renderStudioPicker() {
   document.getElementById('studioPicker').innerHTML = STATE.garments.map(g => `
     <div onclick="wearInStudio(${g.id})" style="flex-shrink:0;width:68px;background:#fff;border-radius:12px;padding:6px;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.04);">
-      <img src="${g.cutout_url}" style="width:48px;height:48px;object-fit:contain;" alt="" />
+      <img src="${g.cutout_url}" style="width:46px;height:46px;object-fit:contain;" alt="" />
       <div style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.name}</div>
     </div>
   `).join('');
@@ -1005,7 +1076,7 @@ function wearInStudio(id) {
     document.getElementById('studioWornText').textContent = '已选上身：' + STATE.studioWorn.map(x => x.name).join(' + ');
     showToast(`已加入试穿清单：${g.name}`);
   } else {
-    STATE.flatlayItems.push({ g, x: 70 + (STATE.flatlayItems.length % 3) * 75, y: 60 + Math.floor(STATE.flatlayItems.length / 3) * 95 });
+    STATE.flatlayItems.push({ g, x: 60 + (STATE.flatlayItems.length % 3) * 78, y: 50 + Math.floor(STATE.flatlayItems.length / 3) * 95 });
     renderFlatlay();
   }
 }
@@ -1033,13 +1104,13 @@ function inspireOutfit() {
   setStudioMode('flat');
   const pick = (cat) => STATE.garments.find(g => g.category === cat);
   STATE.flatlayItems = [
-    { g: pick('top') || STATE.garments[0], x: 110, y: 40 },
-    { g: pick('outer') || STATE.garments[1], x: 205, y: 55 },
-    { g: pick('bottom') || STATE.garments[2], x: 140, y: 150 },
-    { g: pick('shoes') || STATE.garments[4], x: 220, y: 215 },
+    { g: pick('top') || STATE.garments[0], x: 96, y: 36 },
+    { g: pick('outer') || STATE.garments[1], x: 196, y: 48 },
+    { g: pick('bottom') || STATE.garments[2], x: 128, y: 140 },
+    { g: pick('shoes') || STATE.garments[4], x: 205, y: 200 },
   ].filter(x => x.g);
   renderFlatlay();
-  showToast('已生成一套灵感搭配');
+  showToast('已生成一套灵感搭配（可拖拽调整位置）');
 }
 function clearStudio() {
   STATE.studioWorn = []; STATE.flatlayItems = [];
@@ -1059,11 +1130,15 @@ function saveCurrentOutfit() {
 }
 
 function renderOutfits() {
+  const byId = Object.fromEntries(STATE.garments.map(g => [g.id, g]));
   document.getElementById('outfitsCount').textContent = STATE.outfits.length;
   document.getElementById('outfitsList').innerHTML = STATE.outfits.map(o => `
     <div class="card-white" style="margin:0 0 12px;">
       <div style="background:#f3f4f6;border-radius:12px;padding:12px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        ${(o.items || []).slice(0, 4).map(it => `<img src="${it.cutout_url}" style="width:54px;height:54px;object-fit:contain;" alt="" />`).join('')}
+        ${(o.items || []).slice(0, 4).map(it => {
+          const src = it.cutout_url || (byId[it.garment_id] && byId[it.garment_id].cutout_url) || '';
+          return src ? `<img src="${src}" style="width:54px;height:54px;object-fit:contain;" alt="" />` : '';
+        }).join('')}
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
@@ -1085,7 +1160,7 @@ function applyClosetStyle(key) {
   document.getElementById('introInnerImg').src = cfg.interior;
   document.getElementById('introDoorL').src = cfg.doorL;
   document.getElementById('introDoorR').src = cfg.doorR;
-  document.getElementById('introHint').textContent = `正在为你推开「${cfg.name}」衣帽间...`;
+  document.getElementById('introHint').textContent = `正在为你推开「${cfg.name}」衣帽间...（轻点跳过）`;
   document.getElementById('curClosetLabel').textContent = `${cfg.name} · 随时切换皮肤`;
   closeDecorSheet();
   showToast(`已切换为「${cfg.name}」`);
@@ -1107,6 +1182,7 @@ fetch('./data/demo.json').then(r => r.json()).then(d => {
   STATE.wearLogs = d.wear_logs || [];
   renderClosetSlots();
   renderOutfits();
+  renderPosePills();
   playIntro();
 });
 </script>
