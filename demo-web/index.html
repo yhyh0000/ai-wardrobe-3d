@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>3D 智能电子衣柜 · 在线体验版</title>
+<title>SUHM · 3D 智能电子衣柜（在线体验版）</title>
 <style>
   :root {
-    --bg: #f4f5f7;
+    --bg: #f3f4f6;
     --card: #ffffff;
     --ink: #111318;
     --sub: #6b7280;
-    --muted: #9ca3af;
+    --muted: #8c93a0;
     --line: #eceef2;
     --gold: #c69c6d;
   }
@@ -18,7 +18,7 @@
   html, body {
     margin: 0; padding: 0; height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: radial-gradient(circle at 20% 10%, #f7f4ee 0%, #e9ecf1 65%, #e2e6ec 100%);
+    background: radial-gradient(circle at 20% 10%, #f6f3ed 0%, #eaedf2 65%, #e1e5ec 100%);
     color: var(--ink);
   }
   .stage-wrap {
@@ -31,13 +31,13 @@
   }
   .top-web-note a {
     color: #111318; font-weight: 600; text-decoration: none;
-    background: rgba(255,255,255,0.92); padding: 5px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.94); padding: 5px 12px; border-radius: 999px;
     border: 1px solid #d1d5db; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   }
   .phone-shell {
-    width: 390px; max-width: 100%; height: 824px; max-height: calc(100vh - 64px);
+    width: 390px; max-width: 100%; height: 828px; max-height: calc(100vh - 64px);
     background: var(--bg); border-radius: 42px; overflow: hidden;
-    box-shadow: 0 28px 70px rgba(17, 19, 24, 0.2), 0 0 0 8px #1a1d24;
+    box-shadow: 0 28px 72px rgba(17, 19, 24, 0.22), 0 0 0 8px #1a1d24;
     position: relative; display: flex; flex-direction: column;
   }
   @media (max-width: 480px) {
@@ -50,20 +50,19 @@
 
   /* 微信小程序顶部导航 + 胶囊 */
   .wx-nav {
-    height: 52px; padding: 10px 14px 6px; background: var(--bg);
+    height: 50px; padding: 10px 14px 6px; background: var(--bg);
     display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
     position: relative; z-index: 45;
   }
   .wx-nav-left { width: 84px; display: flex; align-items: center; }
   .wx-back-btn {
-    width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.92);
-    border: 1px solid rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 18px; line-height: 1; color: #111318;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    width: 30px; height: 30px; border-radius: 50%; background: #d1d5db;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; line-height: 1; color: #111318; font-weight: 700;
   }
   .wx-title { font-size: 16px; font-weight: 600; color: var(--ink); }
   .wx-capsule {
-    width: 84px; height: 30px; border-radius: 999px; background: rgba(255,255,255,0.82);
+    width: 84px; height: 30px; border-radius: 999px; background: rgba(255,255,255,0.86);
     border: 1px solid rgba(0,0,0,0.09); display: flex; align-items: center; justify-content: space-around;
     padding: 0 8px;
   }
@@ -77,13 +76,12 @@
   /* 主内容滚动区 */
   .wx-body { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; }
   .wx-body::-webkit-scrollbar { display: none; }
-  .tab-pane { display: none; min-height: 100%; padding-bottom: 18px; }
+  .tab-pane { display: none; min-height: 100%; padding-bottom: 16px; }
   .tab-pane.active { display: block; }
 
   /* 底部 TabBar */
   .wx-tabbar {
-    height: 62px; background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
-    border-top: 1px solid #eceef2;
+    height: 60px; background: #fff; border-top: 1px solid #eceef2;
     display: flex; align-items: center; justify-content: space-around; flex-shrink: 0;
     padding-bottom: env(safe-area-inset-bottom, 4px); z-index: 25;
   }
@@ -98,42 +96,59 @@
   .mode-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 14px 10px; }
   .mode-seg {
     background: #fff; border-radius: 999px; padding: 3px; display: inline-flex;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   }
   .mode-opt {
     padding: 5px 14px; border-radius: 999px; font-size: 13px; color: #6b7280; cursor: pointer; font-weight: 500;
-    transition: all 0.16s ease;
   }
   .mode-opt.active { background: #111318; color: #fff; font-weight: 600; }
   .mini-icon-btn {
     width: 32px; height: 32px; border-radius: 50%; background: #fff; display: flex;
-    align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer;
+    align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer;
   }
 
-  /* 实景 DIY 衣柜（全部使用百分比坐标，适配任意分辨率） */
+  /* 实景 DIY 衣柜（与小程序截屏 1:1 对齐） */
   .closet-stage {
-    margin: 0 12px; border-radius: 18px; overflow: hidden; position: relative;
+    margin: 0 12px; border-radius: 14px; overflow: hidden; position: relative;
     aspect-ratio: 356 / 572; background: #e8e5df;
-    box-shadow: 0 10px 28px rgba(17, 19, 24, 0.1);
+    box-shadow: 0 8px 24px rgba(17, 19, 24, 0.09);
   }
   .closet-bg { width: 100%; height: 100%; object-fit: cover; display: block; }
   .closet-pill {
     position: absolute; background: rgba(255,255,255,0.92); backdrop-filter: blur(6px);
-    padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 600; color: #222;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08); white-space: nowrap;
+    padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 600; color: #374151;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.07); white-space: nowrap;
   }
   .closet-add-chip {
     position: absolute; background: rgba(255,255,255,0.92); padding: 4px 10px; border-radius: 999px;
     font-size: 11px; font-weight: 600; color: #374151; box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: pointer;
-    transition: transform 0.15s ease;
   }
-  .closet-add-chip:hover { transform: scale(1.04); }
+  /* 小程序同款右侧虚线半透明“+ 挂新衣”卡 */
+  .closet-hang-slot {
+    position: absolute; right: 3.5%; top: 31%; width: 16%; height: 19%;
+    background: rgba(255,255,255,0.62); border: 1.5px dashed rgba(255,255,255,0.9);
+    border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: #4b5563; cursor: pointer; text-align: center; line-height: 1.3;
+    backdrop-filter: blur(4px);
+  }
   .c-item {
     position: absolute; cursor: pointer; transition: transform 0.18s ease;
     display: flex; flex-direction: column; align-items: center;
   }
-  .c-item:hover { transform: scale(1.06); }
-  .c-item img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.18)); }
+  .c-item:hover { transform: scale(1.05); }
+  .c-hanger {
+    width: 34%; height: auto; margin-bottom: -10%; z-index: 1; pointer-events: none;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.12));
+  }
+  .c-fav-dot {
+    position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+    width: 7px; height: 7px; border-radius: 50%; background: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.9); z-index: 3;
+  }
+  .c-garment {
+    width: 100%; flex: 1; min-height: 0; object-fit: contain; z-index: 2;
+    filter: drop-shadow(0 5px 8px rgba(0,0,0,0.18));
+  }
   .c-label {
     margin-top: 2px; background: rgba(255,255,255,0.94); padding: 2px 7px; border-radius: 999px;
     font-size: 9px; font-weight: 600; color: #1f2937; white-space: nowrap; max-width: 92px;
@@ -143,7 +158,7 @@
 
   /* 3D 开门动画遮罩 */
   .intro-overlay {
-    position: absolute; top: 52px; left: 0; right: 0; bottom: 0;
+    position: absolute; top: 50px; left: 0; right: 0; bottom: 0;
     background: var(--bg); z-index: 60;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 12px; transition: opacity 0.45s ease;
@@ -183,16 +198,15 @@
   .pills-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; }
   .pills-row::-webkit-scrollbar { display: none; }
   .pill {
-    padding: 5px 12px; border-radius: 999px; background: #fff; color: #6b7280; font-size: 12px;
-    white-space: nowrap; cursor: pointer; border: none; transition: all 0.15s ease;
+    padding: 5px 12px; border-radius: 999px; background: #fff; color: #4b5563; font-size: 12px;
+    white-space: nowrap; cursor: pointer; border: none; font-weight: 500;
   }
   .pill.active { background: #111318; color: #fff; font-weight: 600; }
   .shelf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .g-card {
     background: #fff; border-radius: 16px; overflow: hidden; cursor: pointer;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04); transition: transform 0.15s ease;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
   }
-  .g-card:hover { transform: translateY(-2px); }
   .g-thumb {
     aspect-ratio: 1/1; background: #f8f9fa; position: relative; display: flex; align-items: center; justify-content: center;
     padding: 12px;
@@ -227,17 +241,17 @@
     font-size: 13px; font-weight: 600; cursor: pointer;
   }
 
-  /* 详情页（放在 wx-nav 下方，保留返回按钮） */
+  /* 详情页（1:1 对齐 shot_detail_3d.png & v07_3d_0.jpg） */
   .detail-overlay {
-    position: absolute; top: 52px; left: 0; right: 0; bottom: 0;
+    position: absolute; top: 50px; left: 0; right: 0; bottom: 0;
     background: var(--bg); z-index: 40; display: none; flex-direction: column;
   }
   .detail-overlay.open { display: flex; }
   .detail-scroll { flex: 1; overflow-y: auto; padding: 4px 14px 24px; }
   .detail-scroll::-webkit-scrollbar { display: none; }
   .detail-mode-bar {
-    display: grid; grid-template-columns: 1fr 1fr; background: #e5e7eb; border-radius: 12px; padding: 3px;
-    margin-bottom: 12px;
+    display: grid; grid-template-columns: 1fr 1fr; background: #e8eaee; border-radius: 12px; padding: 3px;
+    margin-bottom: 10px;
   }
   .detail-mode-btn {
     text-align: center; padding: 7px 0; font-size: 13px; font-weight: 600; border-radius: 10px;
@@ -245,11 +259,11 @@
   }
   .detail-mode-btn.active { background: #fff; color: #111318; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
   .detail-stage {
-    background: #fff; border-radius: 18px; height: 300px; position: relative; overflow: hidden;
+    background: #fff; border-radius: 18px; height: 295px; position: relative; overflow: hidden;
     display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.04); transition: background 0.2s ease;
   }
-  .detail-stage img { max-width: 78%; max-height: 82%; object-fit: contain; }
+  .detail-stage img { max-width: 76%; max-height: 80%; object-fit: contain; }
   #glCanvas { width: 100%; height: 100%; display: none; cursor: grab; touch-action: none; }
   .gl-loading {
     position: absolute; font-size: 12px; color: #6b7280; background: rgba(255,255,255,0.88);
@@ -263,50 +277,49 @@
     font-size: 11px; font-weight: 600; cursor: pointer; color: #374151;
   }
   .xr-btn.active { background: #111318; color: #fff; border-color: #111318; }
-  .light-dots { display: flex; gap: 6px; align-items: center; }
+  .light-dots { display: flex; gap: 7px; align-items: center; }
   .light-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #d1d5db; cursor: pointer; }
   .light-dot.active { border-color: #111318; transform: scale(1.1); }
 
-  /* 穿搭台 */
+  /* 穿搭台（1:1 对齐 shot_studio.png：模特满铺画布） */
   .studio-stage {
-    margin: 0 14px 10px; border-radius: 18px; height: 300px; position: relative; overflow: hidden;
-    background: #ece9e2; display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.05); transition: background 0.25s ease;
+    margin: 0 14px 10px; border-radius: 18px; height: 295px; position: relative; overflow: hidden;
+    background: #d8d5ce; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
   }
-  .studio-stage.scene-cafe { background: linear-gradient(135deg, #cbb39a, #efe5d8); }
-  .studio-stage.scene-beach { background: linear-gradient(135deg, #f3cfa6, #a9cbe4); }
-  .studio-stage.scene-living { background: linear-gradient(135deg, #efe7da, #dcd4c6); }
-  .studio-stage.scene-night { background: linear-gradient(135deg, #1b1f32, #372948); }
-  .studio-model-frame {
-    height: 90%; aspect-ratio: 3/4; border-radius: 14px; overflow: hidden;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.12); background: #fff;
+  .studio-model-img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
+  .studio-scene-tint {
+    position: absolute; inset: 0; pointer-events: none; transition: background 0.25s ease;
   }
-  .studio-model-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .studio-stage.scene-cafe .studio-scene-tint { background: linear-gradient(180deg, rgba(168,120,72,0.18), rgba(92,62,36,0.22)); }
+  .studio-stage.scene-beach .studio-scene-tint { background: linear-gradient(180deg, rgba(247,178,103,0.22), rgba(74,144,206,0.2)); }
+  .studio-stage.scene-living .studio-scene-tint { background: linear-gradient(180deg, rgba(245,235,216,0.2), rgba(214,199,176,0.18)); }
+  .studio-stage.scene-night .studio-scene-tint { background: linear-gradient(180deg, rgba(24,28,54,0.34), rgba(66,34,92,0.32)); }
   .studio-float-seg {
     position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.92);
-    border-radius: 999px; padding: 3px; display: flex; gap: 2px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    border-radius: 999px; padding: 3px; display: flex; gap: 2px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); z-index: 2;
   }
   .studio-float-opt {
     padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer; color: #4b5563;
   }
   .studio-float-opt.active { background: #111318; color: #fff; }
   .studio-worn-badge {
-    position: absolute; bottom: 10px; left: 10px; right: 10px;
-    background: rgba(17,19,24,0.8); backdrop-filter: blur(6px); color: #fff; border-radius: 12px; padding: 6px 10px;
-    font-size: 11px; display: flex; align-items: center; justify-content: space-between;
+    position: absolute; bottom: 10px; left: 10px;
+    background: rgba(17,19,24,0.78); backdrop-filter: blur(6px); color: #fff; border-radius: 999px; padding: 5px 12px;
+    font-size: 11px; max-width: calc(100% - 20px); z-index: 2;
   }
-  .canvas-item { position: absolute; width: 92px; height: 92px; cursor: grab; user-select: none; touch-action: none; }
+  .canvas-item { position: absolute; width: 88px; height: 88px; cursor: grab; user-select: none; touch-action: none; }
   .canvas-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.18)); }
 
   /* 卡片与我的 */
   .card-white { background: #fff; border-radius: 16px; padding: 12px 14px; margin: 0 14px 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
   .profile-dark {
-    margin: 4px 14px 12px; border-radius: 18px; padding: 16px;
+    margin: 4px 14px 14px; border-radius: 18px; padding: 16px;
     background: linear-gradient(135deg, #252833, #13151b); color: #fff;
     box-shadow: 0 10px 24px rgba(17,19,24,0.14);
   }
   .toast {
-    position: absolute; top: 62px; left: 50%; transform: translateX(-50%);
+    position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
     background: rgba(17,19,24,0.92); color: #fff; padding: 8px 16px; border-radius: 999px;
     font-size: 12px; z-index: 90; display: none; white-space: nowrap; max-width: 90%;
     overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
@@ -355,7 +368,7 @@
           </div>
         </div>
       </div>
-      <div id="introHint" class="intro-hint">正在为你推开「奶呼呼小熊」衣帽间...（轻点跳过）</div>
+      <div id="introHint" class="intro-hint">正在为你推开「奶呼呼小熊」衣帽间...</div>
     </div>
 
     <!-- 主体页面区 -->
@@ -372,18 +385,21 @@
           </div>
         </div>
 
-        <!-- 实景 DIY 衣柜（全百分比定位） -->
+        <!-- 实景 DIY 衣柜 -->
         <div id="closetView">
           <div class="closet-stage">
             <img id="closetInteriorImg" class="closet-bg" src="./assets/closets/cartoon_bear_interior.jpg" alt="" />
-            <div class="closet-pill" style="left:4%;top:2.5%;">顶层展格 · 包配</div>
+            <div class="closet-pill" style="left:4%;top:2.2%;">顶层展格 · 包配</div>
             <div class="closet-add-chip" style="left:33%;top:9.5%;" onclick="switchTab('add')">+ 放包配</div>
-            <div class="closet-add-chip" style="right:4%;top:38%;" onclick="switchTab('add')">+ 挂新衣</div>
+            <div class="closet-hang-slot" onclick="switchTab('add')">
+              <span style="font-size:16px;font-weight:400;">+</span>
+              <span>挂新衣</span>
+            </div>
             <div class="closet-add-chip" style="left:33%;top:64%;" onclick="switchTab('add')">+ 挂下装</div>
             <div class="closet-add-chip" style="left:33%;top:86%;" onclick="switchTab('add')">+ 拍新鞋</div>
 
             <img src="./assets/stickers/plant.svg" class="c-sticker" style="right:6%;top:9%;width:10%;" alt="" />
-            <img src="./assets/stickers/ootd.svg" class="c-sticker" style="right:6%;bottom:20%;width:16%;transform:rotate(-5deg);" alt="" />
+            <img src="./assets/stickers/ootd.svg" class="c-sticker" style="right:5.5%;bottom:19.5%;width:16.5%;transform:rotate(-5deg);" alt="" />
 
             <div id="closetSlots"></div>
           </div>
@@ -445,7 +461,7 @@
         <button class="btn-dark" style="width:100%;padding:13px;font-size:14px;" onclick="showToast('纯静态演示版：部署开源后端即可自动去背并生成 3D .glb 模型')">存入衣柜</button>
       </div>
 
-      <!-- 3. 穿搭台 Tab -->
+      <!-- 3. 穿搭台 Tab（1:1 对齐 shot_studio.png） -->
       <div id="pane-studio" class="tab-pane">
         <div class="mode-bar">
           <div class="mode-seg">
@@ -459,26 +475,25 @@
         </div>
 
         <div id="studioStage" class="studio-stage">
-          <div id="studioModelFrame" class="studio-model-frame">
-            <img id="studioModelImg" class="studio-model-img" src="./assets/models/pose_crouch_female.jpg" alt="" />
-          </div>
+          <img id="studioModelImg" class="studio-model-img" src="./assets/models/pose_crouch_female.jpg" alt="" />
+          <div class="studio-scene-tint"></div>
           <div id="studioFloatSeg" class="studio-float-seg">
             <div id="sg-female" class="studio-float-opt active" onclick="setGender('female')">女模</div>
             <div id="sg-male" class="studio-float-opt" onclick="setGender('male')">男模</div>
           </div>
-          <div id="studioCanvasLayer" style="position:absolute;inset:0;display:none;"></div>
+          <div id="studioCanvasLayer" style="position:absolute;inset:0;display:none;background:#f4f5f7;"></div>
           <div id="studioWornBar" class="studio-worn-badge">
-            <span id="studioWornText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">点击下方单品上身试穿</span>
+            <span id="studioWornText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;">点击下方单品上身</span>
           </div>
         </div>
 
-        <div id="studioSceneControls" style="padding:0 14px 8px;">
+        <div id="studioSceneControls" style="padding:0 14px 6px;">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px;color:#6b7280;">
-            <span>姿势</span>
+            <span style="flex-shrink:0;">姿势</span>
             <div id="posePills" class="pills-row" style="padding-bottom:0;"></div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#6b7280;">
-            <span>背景</span>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px;color:#6b7280;">
+            <span style="flex-shrink:0;">背景</span>
             <div class="pills-row" style="padding-bottom:0;">
               <span class="pill active" onclick="setScene('', this)">默认影棚</span>
               <span class="pill" onclick="setScene('scene-cafe', this)">街角咖啡</span>
@@ -489,36 +504,51 @@
           </div>
         </div>
 
+        <div id="studioCatBar" style="display:flex;align-items:center;justify-content:space-between;padding:0 14px 6px;">
+          <div id="studioCatPills" class="pills-row" style="padding-bottom:0;flex:1;"></div>
+          <span id="studioCountTag" style="font-size:11px;color:#9ca3af;margin-left:6px;flex-shrink:0;">6件</span>
+        </div>
+
         <div id="studioPicker" class="pills-row" style="padding:0 14px 10px;"></div>
-        <div style="padding:0 14px;display:flex;gap:8px;">
-          <input id="outfitTitleInput" class="search-ipt" style="border-radius:12px;" placeholder="命名这套穿搭（如：周末松弛通勤）" />
-          <button class="btn-dark" onclick="saveCurrentOutfit()">保存穿搭</button>
+        <div style="padding:0 14px;">
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input id="outfitTitleInput" class="search-ipt" style="border-radius:12px;" placeholder="命名这套穿搭" />
+            <span style="background:#fff;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:600;white-space:nowrap;">日常通勤 ▾</span>
+          </div>
+          <button class="btn-dark" style="width:100%;padding:11px;border-radius:14px;" onclick="saveCurrentOutfit()">保存穿搭</button>
         </div>
       </div>
 
-      <!-- 4. 穿搭集 Tab -->
+      <!-- 4. 穿搭集 Tab（1:1 对齐 shot_outfits.png） -->
       <div id="pane-outfits" class="tab-pane" style="padding: 4px 14px;">
         <div style="font-weight:700;font-size:14px;margin-bottom:8px;">最近穿搭</div>
         <div class="card-white" style="margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;">
           <div>
             <div style="font-weight:700;font-size:14px;">2026-12-21 · 秋日松弛风衣通勤</div>
-            <div style="font-size:11px;color:#9ca3af;margin-top:3px;">多云 20°C 试穿风衣叠穿</div>
+            <div style="font-size:11px;color:#9ca3af;margin-top:3px;">松弛感拉满 多云 20°C 试穿风衣叠穿</div>
           </div>
           <span style="background:#111318;color:#fff;font-size:10px;padding:3px 9px;border-radius:999px;font-weight:700;">OOTD</span>
         </div>
         <div style="font-weight:700;font-size:14px;margin-bottom:8px;">我的穿搭 <span id="outfitsCount" style="color:#9ca3af;font-weight:500;">2</span></div>
+        <div class="pills-row">
+          <span class="pill active">全部</span><span class="pill">日常通勤</span><span class="pill">休闲出街</span>
+          <span class="pill">约会聚会</span><span class="pill">运动健身</span>
+        </div>
         <div id="outfitsList"></div>
       </div>
 
-      <!-- 5. 我的 Tab -->
+      <!-- 5. 我的 Tab（1:1 对齐 shot_settings.png） -->
       <div id="pane-settings" class="tab-pane">
         <div class="profile-dark">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-            <div style="width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-size:20px;">👤</div>
-            <div>
-              <div style="font-size:16px;font-weight:700;">微信用户（在线演示）</div>
-              <div style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">AI WARDROBE 3D · 开源体验空间</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-size:20px;">👤</div>
+              <div>
+                <div style="font-size:16px;font-weight:700;">微信用户</div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:2px;">SUHM 私人衣柜</div>
+              </div>
             </div>
+            <span style="background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.75);font-size:10px;padding:3px 8px;border-radius:999px;">开源演示</span>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:12px;">
             <div style="display:flex;gap:16px;font-size:12px;">
@@ -534,16 +564,16 @@
         <div class="card-white">
           <div onclick="openDecorSheet()" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;cursor:pointer;">
             <div>
-              <div style="font-size:14px;font-weight:600;">装扮衣柜（切换主题皮肤）</div>
-              <div id="curClosetLabel" style="font-size:11px;color:#9ca3af;margin-top:2px;">奶呼呼小熊 · 奶萌小熊门</div>
+              <div style="font-size:14px;font-weight:600;">装扮衣柜</div>
+              <div id="curClosetLabel" style="font-size:11px;color:#9ca3af;margin-top:2px;">奶呼呼小熊 · 奶萌小熊门 · 奶萌小熊衣架</div>
             </div>
             <span style="color:#9ca3af;">›</span>
           </div>
           <div style="height:1px;background:#f3f4f6;margin:8px 0;"></div>
           <div onclick="replayIntro()" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;cursor:pointer;">
             <div>
-              <div style="font-size:14px;font-weight:600;">开门预览（重播 3D 开门动画）</div>
-              <div style="font-size:11px;color:#9ca3af;margin-top:2px;">查看衣柜推开瞬间效果</div>
+              <div style="font-size:14px;font-weight:600;">开门预览</div>
+              <div style="font-size:11px;color:#9ca3af;margin-top:2px;">查看衣柜开门效果</div>
             </div>
             <span style="color:#9ca3af;">›</span>
           </div>
@@ -559,6 +589,7 @@
             <span style="color:#9ca3af;">↗</span>
           </a>
         </div>
+        <div style="text-align:center;font-size:11px;color:#9ca3af;padding:8px 0 4px;">SUHM v2.17.1</div>
       </div>
     </div>
 
@@ -582,7 +613,7 @@
             <button id="spinToggleBtn" class="xr-btn active" onclick="toggleSpin()">旋转中</button>
           </div>
           <div class="light-dots">
-            <div class="light-dot active" style="background:#f5f5f4;" onclick="setStageLight('#ffffff', this)"></div>
+            <div class="light-dot active" style="background:#f5f5f4;" onclick="setStageLight('#f0ede6', this)"></div>
             <div class="light-dot" style="background:#f5e6cf;" onclick="setStageLight('#f6efe3', this)"></div>
             <div class="light-dot" style="background:#1c1f26;" onclick="setStageLight('#1a1d24', this)"></div>
           </div>
@@ -658,10 +689,10 @@
 
 <script>
 const CLOSET_STYLES = {
-  bear: { name: '奶呼呼小熊', interior: './assets/closets/cartoon_bear_interior.jpg', doorL: './assets/closets/cartoon_bear_door_l.jpg', doorR: './assets/closets/cartoon_bear_door_r.jpg' },
-  white: { name: '纯白 DIY', interior: './assets/closets/white_diy_interior.jpg', doorL: './assets/closets/white_diy_door_l.jpg', doorR: './assets/closets/white_diy_door_r.jpg' },
-  walnut: { name: '胡桃木 VIP', interior: './assets/closets/walnut_vip_interior.jpg', doorL: './assets/closets/walnut_vip_door_l.jpg', doorR: './assets/closets/walnut_vip_door_r.jpg' },
-  blush: { name: '奶油法式', interior: './assets/closets/blush_atelier_interior.jpg', doorL: './assets/closets/blush_atelier_door_l.jpg', doorR: './assets/closets/blush_atelier_door_r.jpg' },
+  bear: { name: '奶呼呼小熊', hanger: './assets/icons/hanger-bear.svg', interior: './assets/closets/cartoon_bear_interior.jpg', doorL: './assets/closets/cartoon_bear_door_l.jpg', doorR: './assets/closets/cartoon_bear_door_r.jpg' },
+  white: { name: '纯白 DIY', hanger: './assets/icons/hanger-wood.svg', interior: './assets/closets/white_diy_interior.jpg', doorL: './assets/closets/white_diy_door_l.jpg', doorR: './assets/closets/white_diy_door_r.jpg' },
+  walnut: { name: '胡桃木 VIP', hanger: './assets/icons/hanger-wood.svg', interior: './assets/closets/walnut_vip_interior.jpg', doorL: './assets/closets/walnut_vip_door_l.jpg', doorR: './assets/closets/walnut_vip_door_r.jpg' },
+  blush: { name: '奶油法式', hanger: './assets/icons/hanger-bear.svg', interior: './assets/closets/blush_atelier_interior.jpg', doorL: './assets/closets/blush_atelier_door_l.jpg', doorR: './assets/closets/blush_atelier_door_r.jpg' },
 };
 
 const POSES = {
@@ -684,6 +715,7 @@ const STATE = {
   wearLogs: [],
   activeTab: 'wardrobe',
   shelfCat: 'all',
+  studioCat: 'all',
   quickItem: null,
   detailItem: null,
   detailMode: 'flat',
@@ -736,7 +768,7 @@ function switchTab(tab) {
     const img = t.querySelector('img');
     img.src = on ? img.dataset.on : img.dataset.off;
   });
-  if (tab === 'studio') { renderStudioPicker(); renderPosePills(); }
+  if (tab === 'studio') { renderStudioCatPills(); renderStudioPicker(); renderPosePills(); }
   if (tab === 'outfits') renderOutfits();
 }
 
@@ -751,20 +783,22 @@ function setWardrobeMode(m) {
 function renderClosetSlots() {
   const box = document.getElementById('closetSlots');
   const byId = Object.fromEntries(STATE.garments.map(g => [g.id, g]));
-  // 全部使用百分比坐标，完美适配不同手机宽度
+  const hangerSrc = (CLOSET_STYLES[STATE.closetStyle] || CLOSET_STYLES.bear).hanger;
   const placements = [
-    { id: 6, style: 'left:8%;top:7.2%;width:15%;height:10%;' },      // 包包
-    { id: 2, style: 'left:7%;top:30%;width:22%;height:17%;' },       // 风衣
-    { id: 1, style: 'left:33%;top:30.5%;width:21%;height:16%;' },    // 卫衣
-    { id: 4, style: 'left:58%;top:30.5%;width:21%;height:16%;' },    // 开衫
-    { id: 3, style: 'left:9%;top:58.5%;width:17%;height:15%;' },     // 牛仔裤
-    { id: 5, style: 'left:8%;top:84.5%;width:18%;height:9.5%;' },    // 德训鞋
+    { id: 6, hanger: false, fav: false, style: 'left:8%;top:7.2%;width:15%;height:10%;' },
+    { id: 2, hanger: true,  fav: true,  style: 'left:7%;top:29%;width:22%;height:18%;' },
+    { id: 1, hanger: true,  fav: true,  style: 'left:33%;top:29.5%;width:21%;height:17%;' },
+    { id: 4, hanger: true,  fav: false, style: 'left:58%;top:29.5%;width:21%;height:17%;' },
+    { id: 3, hanger: true,  fav: false, style: 'left:9%;top:57.5%;width:17%;height:15.5%;' },
+    { id: 5, hanger: false, fav: false, style: 'left:8%;top:84.5%;width:18%;height:9.5%;' },
   ];
   box.innerHTML = placements.map(p => {
     const g = byId[p.id];
     if (!g) return '';
     return `<div class="c-item" style="${p.style}" onclick="openQuickSheet(${g.id})">
-      <img src="${g.cutout_url}" alt="${g.name}" />
+      ${p.fav ? '<span class="c-fav-dot"></span>' : ''}
+      ${p.hanger ? `<img class="c-hanger" src="${hangerSrc}" alt="" />` : ''}
+      <img class="c-garment" src="${g.cutout_url}" alt="${g.name}" />
       <div class="c-label">${g.name}</div>
     </div>`;
   }).join('');
@@ -832,15 +866,26 @@ function openDetail(id) {
   document.getElementById('navBackBtn').style.display = 'flex';
   document.getElementById('navTitle').textContent = '单品详情';
   document.getElementById('detailFlatImg').src = g.cutout_url;
+  const tagsHtml = (g.tags_list || []).map(t => `<span class="pill" style="background:#f3f4f6;"># ${t}</span>`).join('');
   document.getElementById('detailSpecCard').innerHTML = `
-    <div style="font-size:16px;font-weight:700;">${g.name}</div>
-    <div style="font-size:12px;color:#6b7280;margin-top:2px;">${g.brand || ''}</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+      <div>
+        <div style="font-size:17px;font-weight:700;">${g.name}</div>
+        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">${g.brand || ''}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <span class="pill" style="background:#f3f4f6;font-size:11px;">编辑</span>
+        <span class="pill" style="background:#f3f4f6;font-size:11px;">⭐ ${g.is_favorite ? '已收藏' : '收藏'}</span>
+      </div>
+    </div>
+    <div style="height:1px;background:#f3f4f6;margin:10px 0;"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
       <span class="pill" style="background:#f3f4f6;">${g.color_name}</span>
       <span class="pill" style="background:#f3f4f6;">${g.season}</span>
       <span class="pill" style="background:#f3f4f6;">已穿 ${g.wear_count} 次</span>
     </div>
-    <div style="font-size:11px;color:#9ca3af;margin-top:10px;">${g.notes || '点击上方「3D 视图」可 360° 拖拽旋转真 3D 模型'}</div>
+    ${tagsHtml ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${tagsHtml}</div>` : ''}
+    <div style="font-size:11px;color:#9ca3af;margin-top:10px;">备注：${g.notes || '点击上方「3D 视图」可 360° 拖拽旋转真 3D 模型'}</div>
   `;
   setDetailMode('flat');
 }
@@ -856,6 +901,7 @@ function setDetailMode(m) {
   document.getElementById('detailFlatImg').style.display = m === 'flat' ? 'block' : 'none';
   document.getElementById('glCanvas').style.display = m === '3d' ? 'block' : 'none';
   document.getElementById('xrControls').classList.toggle('show', m === '3d');
+  document.getElementById('detailStage').style.background = m === '3d' ? '#f0ede6' : '#ffffff';
   if (m === '3d' && STATE.detailItem) {
     loadGLBModel(STATE.detailItem.model_3d_url);
   }
@@ -878,7 +924,7 @@ function sendDetailToStudio() {
 }
 
 /* ---------- 轻量 WebGL GLB 3D 查看器 ---------- */
-let glCtx = null, glProg = null, glMesh = null, rotY = 0.2, rotX = 0.08, zoomDist = 2.6;
+let glCtx = null, glProg = null, glMesh = null, rotY = 0.25, rotX = 0.08, zoomDist = 2.4;
 function initGL() {
   if (glCtx) return;
   const canvas = document.getElementById('glCanvas');
@@ -1031,11 +1077,11 @@ function setStudioMode(m) {
   STATE.studioMode = m;
   document.getElementById('sm-model').classList.toggle('active', m === 'model');
   document.getElementById('sm-flat').classList.toggle('active', m === 'flat');
-  document.getElementById('studioModelFrame').style.display = m === 'model' ? 'block' : 'none';
+  document.getElementById('studioModelImg').style.display = m === 'model' ? 'block' : 'none';
   document.getElementById('studioFloatSeg').style.display = m === 'model' ? 'flex' : 'none';
   document.getElementById('studioSceneControls').style.display = m === 'model' ? 'block' : 'none';
   document.getElementById('studioCanvasLayer').style.display = m === 'flat' ? 'block' : 'none';
-  document.getElementById('studioWornBar').style.display = m === 'model' ? 'flex' : 'none';
+  document.getElementById('studioWornBar').style.display = m === 'model' ? 'block' : 'none';
 }
 function setGender(g) {
   STATE.studioGender = g;
@@ -1056,12 +1102,21 @@ function setPose(file, el) {
   el.classList.add('active');
 }
 function setScene(cls, el) {
-  document.getElementById('studioStage').className = 'studio-stage ' + cls;
+  const st = document.getElementById('studioStage');
+  st.className = 'studio-stage ' + cls;
   el.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
   el.classList.add('active');
 }
+function renderStudioCatPills() {
+  const cats = [{ id: 'all', label: '全部' }, ...(STATE.meta?.categories || [])];
+  document.getElementById('studioCatPills').innerHTML = cats.map(c =>
+    `<span class="pill ${STATE.studioCat === c.id ? 'active' : ''}" onclick="STATE.studioCat='${c.id}';renderStudioCatPills();renderStudioPicker();">${c.label}</span>`
+  ).join('');
+}
 function renderStudioPicker() {
-  document.getElementById('studioPicker').innerHTML = STATE.garments.map(g => `
+  const list = STATE.garments.filter(g => STATE.studioCat === 'all' || g.category === STATE.studioCat);
+  document.getElementById('studioCountTag').textContent = `${list.length}件`;
+  document.getElementById('studioPicker').innerHTML = list.map(g => `
     <div onclick="wearInStudio(${g.id})" style="flex-shrink:0;width:68px;background:#fff;border-radius:12px;padding:6px;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.04);">
       <img src="${g.cutout_url}" style="width:46px;height:46px;object-fit:contain;" alt="" />
       <div style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.name}</div>
@@ -1074,9 +1129,9 @@ function wearInStudio(id) {
   if (STATE.studioMode === 'model') {
     if (!STATE.studioWorn.find(x => x.id === id)) STATE.studioWorn.push(g);
     document.getElementById('studioWornText').textContent = '已选上身：' + STATE.studioWorn.map(x => x.name).join(' + ');
-    showToast(`已加入试穿清单：${g.name}`);
+    showToast(`已加入试穿：${g.name}`);
   } else {
-    STATE.flatlayItems.push({ g, x: 60 + (STATE.flatlayItems.length % 3) * 78, y: 50 + Math.floor(STATE.flatlayItems.length / 3) * 95 });
+    STATE.flatlayItems.push({ g, x: 56 + (STATE.flatlayItems.length % 3) * 78, y: 44 + Math.floor(STATE.flatlayItems.length / 3) * 95 });
     renderFlatlay();
   }
 }
@@ -1114,7 +1169,7 @@ function inspireOutfit() {
 }
 function clearStudio() {
   STATE.studioWorn = []; STATE.flatlayItems = [];
-  document.getElementById('studioWornText').textContent = '点击下方单品上身试穿';
+  document.getElementById('studioWornText').textContent = '点击下方单品上身';
   renderFlatlay();
 }
 function saveCurrentOutfit() {
@@ -1131,21 +1186,26 @@ function saveCurrentOutfit() {
 
 function renderOutfits() {
   const byId = Object.fromEntries(STATE.garments.map(g => [g.id, g]));
+  const bgs = ['linear-gradient(135deg,#e2e9f2,#eef2f7)', 'linear-gradient(135deg,#ede5d6,#f5f0e6)'];
   document.getElementById('outfitsCount').textContent = STATE.outfits.length;
-  document.getElementById('outfitsList').innerHTML = STATE.outfits.map(o => `
+  document.getElementById('outfitsList').innerHTML = STATE.outfits.map((o, idx) => `
     <div class="card-white" style="margin:0 0 12px;">
-      <div style="background:#f3f4f6;border-radius:12px;padding:12px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+      <div style="background:${bgs[idx % bgs.length]};border-radius:14px;padding:18px 14px;position:relative;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <span style="position:absolute;top:10px;left:10px;background:rgba(17,19,24,0.72);color:#fff;font-size:10px;padding:3px 9px;border-radius:999px;">${o.occasion || '日常'}</span>
         ${(o.items || []).slice(0, 4).map(it => {
           const src = it.cutout_url || (byId[it.garment_id] && byId[it.garment_id].cutout_url) || '';
-          return src ? `<img src="${src}" style="width:54px;height:54px;object-fit:contain;" alt="" />` : '';
+          return src ? `<img src="${src}" style="width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.12));" alt="" />` : '';
         }).join('')}
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div style="font-size:14px;font-weight:700;">${o.name}</div>
-          <div style="font-size:11px;color:#9ca3af;margin-top:2px;">${(o.items||[]).length} 件单品 · ${o.occasion || '日常'}</div>
+          <div style="font-size:15px;font-weight:700;">${o.name}</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:2px;">${(o.items||[]).length} 件单品 · 已穿 ${o.wear_count || 1} 次</div>
         </div>
-        <button class="btn-dark" style="padding:6px 12px;font-size:11px;border-radius:999px;" onclick="o.wear_count++;showToast('今日穿它打卡成功')">今日穿</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-light" style="padding:6px 12px;font-size:11px;border-radius:999px;" onclick="switchTab('studio');inspireOutfit();">编辑</button>
+          <button class="btn-dark" style="padding:6px 12px;font-size:11px;border-radius:999px;" onclick="o.wear_count=(o.wear_count||1)+1;renderOutfits();showToast('今日穿它打卡成功')">今日穿</button>
+        </div>
       </div>
     </div>
   `).join('');
@@ -1160,8 +1220,9 @@ function applyClosetStyle(key) {
   document.getElementById('introInnerImg').src = cfg.interior;
   document.getElementById('introDoorL').src = cfg.doorL;
   document.getElementById('introDoorR').src = cfg.doorR;
-  document.getElementById('introHint').textContent = `正在为你推开「${cfg.name}」衣帽间...（轻点跳过）`;
+  document.getElementById('introHint').textContent = `正在为你推开「${cfg.name}」衣帽间...`;
   document.getElementById('curClosetLabel').textContent = `${cfg.name} · 随时切换皮肤`;
+  renderClosetSlots();
   closeDecorSheet();
   showToast(`已切换为「${cfg.name}」`);
 }
@@ -1182,6 +1243,7 @@ fetch('./data/demo.json').then(r => r.json()).then(d => {
   STATE.wearLogs = d.wear_logs || [];
   renderClosetSlots();
   renderOutfits();
+  renderStudioCatPills();
   renderPosePills();
   playIntro();
 });
