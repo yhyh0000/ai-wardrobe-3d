@@ -2,9 +2,11 @@ import base64
 import gc
 import hashlib
 import hmac
+import io
 import json
 import os
 import random
+import secrets
 import shutil
 import threading
 import time
@@ -392,7 +394,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -405,17 +407,21 @@ app.mount("/preview-static", StaticFiles(directory=str(PREVIEW_DIR)), name="prev
 
 
 def _ensure_user(openid: str) -> str:
-    """自动注册/刷新微信用户档案；首个绑定或配置的 OWNER 自动承接 legacy_owner 旧数据"""
+    """自动注册/刷新微信用户档案；配置的 OWNER 或首位注册/登录的用户自动成为管理员并承接 legacy_owner 示例数据"""
     with db_session() as conn:
         row = conn.execute("SELECT openid FROM users WHERE openid = ?", (openid,)).fetchone()
         if not row:
-            is_owner = 1 if (OWNER_OPENID and openid == OWNER_OPENID) else 0
+            if OWNER_OPENID:
+                is_owner = 1 if openid == OWNER_OPENID else 0
+            else:
+                has_owner = conn.execute("SELECT 1 FROM users WHERE is_owner = 1 LIMIT 1").fetchone()
+                is_owner = 0 if has_owner else 1
             conn.execute(
                 "INSERT INTO users (openid, nickname, is_owner) VALUES (?, ?, ?)",
                 (openid, "衣柜主人" if is_owner else "微信用户", is_owner),
             )
-            # 若配置了 OWNER_OPENID，自动将历史 legacy_owner 数据归属到主人名下
-            if is_owner:
+            # 管理员首次建立时自动承接系统初始化的 legacy_owner 示例数据
+            if is_owner and openid != "legacy_owner":
                 conn.execute("UPDATE garments SET user_id = ? WHERE user_id = 'legacy_owner'", (openid,))
                 conn.execute("UPDATE outfits SET user_id = ? WHERE user_id = 'legacy_owner'", (openid,))
                 conn.execute("UPDATE wear_logs SET user_id = ? WHERE user_id = 'legacy_owner'", (openid,))
@@ -428,16 +434,21 @@ def _ensure_user(openid: str) -> str:
 
 
 def get_current_user_id(request: Request) -> str:
-    """从微信云函数代理注入的可信 X-WeChat-OpenID 解析当前用户 ID"""
+    """从微信云函数代理注入的可信 X-WeChat-OpenID 解析当前用户 ID；开启 PROXY_SECRET 后强制验签防越权"""
     wx_openid = (request.headers.get("X-WeChat-OpenID") or "").strip()
     req_secret = (request.headers.get("X-Wardrobe-Proxy-Secret") or "").strip()
 
-    if wx_openid:
-        if PROXY_SECRET and req_secret != PROXY_SECRET:
+    if PROXY_SECRET:
+        if not req_secret or not hmac.compare_digest(req_secret, PROXY_SECRET):
             raise HTTPException(status_code=403, detail="非法的代理身份凭证")
+        if not wx_openid:
+            raise HTTPException(status_code=401, detail="缺少用户身份标识")
         return _ensure_user(wx_openid)
 
-    # 非云函数直连（例如 H5 浏览器预览）回落到 OWNER_OPENID 或 legacy_owner
+    if wx_openid:
+        return _ensure_user(wx_openid)
+
+    # 仅在未启用 PROXY_SECRET 的本地/单用户直连模式下回落到 OWNER_OPENID 或 legacy_owner
     fallback = OWNER_OPENID or "legacy_owner"
     return _ensure_user(fallback)
 
@@ -577,6 +588,15 @@ async def preview_home():
     return {"message": "AI Wardrobe 3D API is running", "docs": "/docs"}
 
 
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "ok",
+        "version": app.version,
+        "cutout_engine": os.getenv("REMBG_MODEL", "birefnet-general-lite") if HAS_REMBG else "local-smart-cutout",
+    }
+
+
 # ======================= 微信多用户档案与示例初始化 =======================
 
 @app.get("/api/me")
@@ -620,18 +640,25 @@ async def update_my_profile(payload: UserProfileUpdate, user_id: str = Depends(g
 
     if payload.avatar_base64:
         try:
-            raw = base64.b64decode(payload.avatar_base64)
+            raw = base64.b64decode(payload.avatar_base64, validate=True)
             if len(raw) > 2 * 1024 * 1024:
                 raise HTTPException(status_code=400, detail="头像图片过大")
-            fname = f"u_{_short_uid(user_id).lower()}_{uuid.uuid4().hex[:6]}.jpg"
-            (AVATAR_DIR / fname).write_bytes(raw)
+            with Image.open(io.BytesIO(raw)) as im:
+                im.load()
+                rgb = im.convert("RGB")
+                rgb.thumbnail((512, 512), Image.Resampling.LANCZOS)
+                fname = f"u_{_short_uid(user_id).lower()}_{uuid.uuid4().hex[:6]}.jpg"
+                rgb.save(AVATAR_DIR / fname, format="JPEG", quality=88)
             updates["avatar_url"] = f"/uploads/avatars/{fname}"
         except HTTPException:
             raise
         except Exception:
-            raise HTTPException(status_code=400, detail="头像数据解析失败")
+            raise HTTPException(status_code=400, detail="头像图片格式无效")
     elif payload.avatar_url is not None:
-        updates["avatar_url"] = payload.avatar_url
+        av = payload.avatar_url.strip()
+        if av and not av.startswith(("https://", "http://", "/uploads/avatars/")):
+            raise HTTPException(status_code=400, detail="非法的头像地址")
+        updates["avatar_url"] = av
 
     old_avatar_url = ""
     if updates:
@@ -2410,11 +2437,12 @@ async def start_bake_wear_layer(
 
     job_key = f"{garment_id}_{mtype}"
     existing = _BAKE_JOBS.get(job_key)
-    if existing and existing.get("status") == "running":
-        return existing
+    if existing and existing.get("status") == "running" and existing.get("user_id") == user_id:
+        return {k: v for k, v in existing.items() if k != "user_id"}
 
     job = {
         "job_id": job_key,
+        "user_id": user_id,
         "created_at": time.time(),
         "status": "running",
         "wear_layer_url": "",
@@ -2426,14 +2454,14 @@ async def start_bake_wear_layer(
         try:
             url = _bake_wear_layer_sync(garment_id, g.get("cutout_url") or "", g["category"], mtype)
             if url:
-                _BAKE_JOBS[job_key] = {"job_id": job_key, "created_at": time.time(), "status": "done", "wear_layer_url": url}
+                _BAKE_JOBS[job_key] = {"job_id": job_key, "user_id": user_id, "created_at": time.time(), "status": "done", "wear_layer_url": url}
             else:
-                _BAKE_JOBS[job_key] = {"job_id": job_key, "created_at": time.time(), "status": "error", "message": "穿戴层生成失败"}
+                _BAKE_JOBS[job_key] = {"job_id": job_key, "user_id": user_id, "created_at": time.time(), "status": "error", "message": "穿戴层生成失败"}
         except Exception as exc:
-            _BAKE_JOBS[job_key] = {"job_id": job_key, "created_at": time.time(), "status": "error", "message": f"显卡服务离线 ({type(exc).__name__})"}
+            _BAKE_JOBS[job_key] = {"job_id": job_key, "user_id": user_id, "created_at": time.time(), "status": "error", "message": f"显卡服务离线 ({type(exc).__name__})"}
 
     threading.Thread(target=_worker, daemon=True).start()
-    return job
+    return {k: v for k, v in job.items() if k != "user_id"}
 
 
 @app.get("/api/bake-wear/{job_id}")
@@ -2442,11 +2470,19 @@ async def get_bake_wear_status(job_id: str, user_id: str = Depends(get_current_u
     if not job:
         parts = job_id.split("_")
         if len(parts) == 2 and parts[0].isdigit() and parts[1] in ("male", "female"):
-            p = WEAR_LAYER_DIR / f"g{parts[0]}_{parts[1]}.png"
-            if p.is_file() and p.stat().st_size > 4000:
-                return {"job_id": job_id, "status": "done", "wear_layer_url": f"/uploads/wear_layers/g{parts[0]}_{parts[1]}.png"}
+            with db_session() as conn:
+                owned = conn.execute(
+                    "SELECT 1 FROM garments WHERE id = ? AND user_id = ?",
+                    (int(parts[0]), user_id),
+                ).fetchone()
+            if owned:
+                p = WEAR_LAYER_DIR / f"g{parts[0]}_{parts[1]}.png"
+                if p.is_file() and p.stat().st_size > 4000:
+                    return {"job_id": job_id, "status": "done", "wear_layer_url": f"/uploads/wear_layers/g{parts[0]}_{parts[1]}.png"}
         raise HTTPException(status_code=404, detail="烘焙任务不存在")
-    return job
+    if job.get("user_id") != user_id:
+        raise HTTPException(status_code=404, detail="烘焙任务不存在")
+    return {k: v for k, v in job.items() if k != "user_id"}
 
 
 # ======================= 管理员专属：AI 生图供应商与模型探测热切换 =======================
@@ -2693,7 +2729,7 @@ _WEB_ADMIN_SIGN_KEY = (
     os.getenv("WARDROBE_ADMIN_SIGN_KEY", "").strip()
     or PROXY_SECRET
     or WEB_ADMIN_PASSWORD
-    or "suhm-admin-local-key"
+    or secrets.token_hex(32)
 )
 _WEB_ADMIN_TOKEN_TTL = 7 * 24 * 3600
 _WEB_ADMIN_LOGIN_FAILS: Dict[str, List[float]] = {}
@@ -2809,7 +2845,9 @@ async def web_admin_login(payload: WebAdminLoginRequest, request: Request):
     if not expected_pw:
         raise HTTPException(status_code=503, detail="服务尚未配置 WARDROBE_ADMIN_PASSWORD 管理口令")
 
-    client_ip = (request.headers.get("X-Real-IP") or (request.client.host if request.client else "unknown")).strip()
+    peer_ip = (request.client.host if request.client else "unknown").strip()
+    real_ip = (request.headers.get("X-Real-IP") or "").strip()
+    client_ip = real_ip if (real_ip and peer_ip in ("127.0.0.1", "::1")) else peer_ip
     now = time.time()
     fails = [t for t in _WEB_ADMIN_LOGIN_FAILS.get(client_ip, []) if now - t < 900]
     if len(fails) >= 10:

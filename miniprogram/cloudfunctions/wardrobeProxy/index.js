@@ -43,23 +43,33 @@ function httpRequest(relPath, { method = 'GET', headers = {}, body = null, timeo
   });
 }
 
+function isSafePath(relPath, allowedPrefixes) {
+  if (typeof relPath !== 'string' || !relPath) return false;
+  if (relPath.includes('..') || relPath.includes('\\') || relPath.includes('://') || /[\r\n\0]/.test(relPath)) {
+    return false;
+  }
+  return allowedPrefixes.some((p) => relPath.startsWith(p));
+}
+
 function buildMultipart(fields = {}, fileField = 'file', filename = 'upload.jpg', fileBuffer) {
   const boundary = '----WardrobeProxyBoundary' + Date.now().toString(16) + Math.random().toString(16).slice(2);
+  const safeFilename = String(filename || 'upload.jpg').replace(/["\r\n\\/]/g, '_');
   const parts = [];
   for (const [k, v] of Object.entries(fields)) {
     if (v === undefined || v === null) continue;
+    const safeKey = String(k).replace(/["\r\n]/g, '_');
     parts.push(
       Buffer.from(
-        `--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${String(v)}\r\n`,
+        `--${boundary}\r\nContent-Disposition: form-data; name="${safeKey}"\r\n\r\n${String(v)}\r\n`,
         'utf8'
       )
     );
   }
-  const ext = (filename.split('.').pop() || 'jpg').toLowerCase();
+  const ext = (safeFilename.split('.').pop() || 'jpg').toLowerCase();
   const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
   parts.push(
     Buffer.from(
-      `--${boundary}\r\nContent-Disposition: form-data; name="${fileField}"; filename="${filename}"\r\nContent-Type: ${mime}\r\n\r\n`,
+      `--${boundary}\r\nContent-Disposition: form-data; name="${fileField}"; filename="${safeFilename}"\r\nContent-Type: ${mime}\r\n\r\n`,
       'utf8'
     )
   );
@@ -91,7 +101,7 @@ exports.main = async (event) => {
     // 1. 拉取静态文件（PNG 抠图 / GLB 3D 模型 / 头像），支持分片避开 1MB 返回体限制
     if (action === 'fetchFile') {
       const relPath = event.path || '';
-      if (!relPath.startsWith('/uploads/')) {
+      if (!isSafePath(relPath, ['/uploads/'])) {
         return { ok: false, statusCode: 400, detail: '非法资源路径' };
       }
       const offset = Number(event.offset || 0);
@@ -115,6 +125,9 @@ exports.main = async (event) => {
     // 2. 异步提交图片上传（自动携带微信 OPENID 隔离到当前用户）
     if (action === 'uploadAsync') {
       const targetPath = event.path || '/api/garments/upload-async';
+      if (!isSafePath(targetPath, ['/api/'])) {
+        return { ok: false, statusCode: 400, detail: '非法上传路径' };
+      }
       const fileBase64 = event.fileBase64 || '';
       const formData = event.formData || {};
       const filename = event.filename || 'garment.jpg';
@@ -147,6 +160,9 @@ exports.main = async (event) => {
 
     // 3. 常规 JSON REST API 代理（自动携带微信 OPENID 实现多用户隔离）
     const reqPath = event.path || '/api/meta';
+    if (!isSafePath(reqPath, ['/api/'])) {
+      return { ok: false, statusCode: 400, detail: '非法接口路径' };
+    }
     const method = (event.method || 'GET').toUpperCase();
     const payload = event.data;
 

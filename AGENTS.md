@@ -39,11 +39,13 @@ chmod +x start.sh
 ### 方案 B：Windows (PowerShell) 本地运行
 ```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
-if (!(Test-Path backend\.venv)) { python -m venv backend\.venv }
-& backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
-& backend\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+if (!(Test-Path .venv)) { python -m venv .venv }
+& .venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+Push-Location backend
+& ..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+Pop-Location
 ```
-*(也可直接运行根目录 `start_backend.bat`。)*
+*(也可直接双击运行根目录 `start_backend.bat`。)*
 
 ### 方案 C：Docker 一键部署（推荐服务器使用）
 ```bash
@@ -61,19 +63,20 @@ docker compose up -d --build
 
 ```bash
 curl -s http://127.0.0.1:8000/health
-curl -s http://127.0.0.1:8000/api/wardrobe/meta
-curl -s http://127.0.0.1:8000/api/wardrobe/garments
+curl -s http://127.0.0.1:8000/api/meta
+curl -s http://127.0.0.1:8000/api/garments
 ```
 
 PowerShell 等价检查：
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8000/health
-Invoke-RestMethod http://127.0.0.1:8000/api/wardrobe/garments
+Invoke-RestMethod http://127.0.0.1:8000/api/meta
+Invoke-RestMethod http://127.0.0.1:8000/api/garments
 ```
 
 预期结果：
 - `/health` 返回 `{"status":"ok", ...}`
-- `/api/wardrobe/garments` 返回包含内置示范单品与 `model_3d_url`（`.glb`）的列表
+- `/api/garments` 返回包含内置示范单品与 `model_3d_url`（`.glb`）的列表
 
 ---
 
