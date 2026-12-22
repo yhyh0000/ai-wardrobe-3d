@@ -9,7 +9,7 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-111318?style=flat-square)](https://yhyh0000.github.io/ai-wardrobe-3d/)
 [![Backend](https://img.shields.io/badge/Backend-FastAPI%20%2B%20SQLite-009688?style=flat-square)](#-快速上手3-分钟运行)
 [![MiniProgram](https://img.shields.io/badge/Frontend-WeChat%20MiniProgram-07c160?style=flat-square)](#2-启动微信小程序端)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-orange?style=flat-square)](LICENSE)
 
 [在线 3D 体验](https://yhyh0000.github.io/ai-wardrobe-3d/) · [效果演示](#-效果演示) · [核心功能](#-核心功能) · [快速上手](#-快速上手3-分钟运行) · [Agent 部署指南](AGENTS.md) · [设计思路与答疑](#-设计思路与常见答疑) · [项目结构](#-项目结构) · [参与贡献](#-参与贡献与社区维护)
 
@@ -191,6 +191,10 @@ docker compose up -d --build
 
 ---
 
-## 📄 开源协议
+## 📄 开源协议与使用规范
 
-本项目基于 [MIT License](LICENSE) 开源。
+本项目源码及原创视觉素材采用 **[PolyForm Noncommercial License 1.0.0](LICENSE)**（非商业用途协议）：
+
+- ✅ **个人免费使用**：个人学习、研究、自己部署使用、二次开发与提交 PR **完全免费**。
+- ❌ **严禁未经授权商用与倒卖**：未经作者书面授权，**禁止**将本项目（含前端、后端或美术/贴纸素材）用于任何商业盈利行为——包括但不限于**打包倒卖源码、捆绑付费教程售卖、运营付费/会员制小程序、接商业外包**等。
+- 📩 **商业授权**：如有合法商业合作或定制授权需求，请通过 [GitHub Issues](https://github.com/yhyh0000/ai-wardrobe-3d/issues) 联系作者。
